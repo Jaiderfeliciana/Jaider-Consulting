@@ -74,8 +74,33 @@ The **Setup** page inside the panel shows what is connected.
 | `src/components/` | One component per page section |
 | `src/content/site.ts` | All text, prices and contact details |
 | `src/app/admin/`, `src/lib/admin/` | The admin panel |
+| `src/components/motion/` | Smooth scrolling (Lenis) and homepage scroll animations (GSAP) |
+| `src/components/reactbits/` | Animated components from React Bits (keep `LICENSE.md` with them) |
 | `src/assets/` | Photos and service images |
 | `design/` | Original design export (reference only, not deployed) |
+
+## Animations
+
+Public pages only; the admin panel scrolls normally.
+
+- **Lenis** (smooth scrolling) is started once in `src/components/motion/SmoothScroll.tsx`, which is
+  loaded by `src/app/(site)/layout.tsx`. It runs on GSAP's clock and keeps ScrollTrigger in sync.
+  Phones keep their own touch scrolling. Link to a section with a normal `href="#id"`: Lenis glides there.
+  For a box with its own scrollbar, add `data-lenis-prevent` to it.
+- **GSAP + ScrollTrigger** animate the homepage in `src/components/motion/HomeMotion.tsx`
+  (hero entrance, fade-ups, photo parallax). Add `data-motion` to an element to keep it out of the fade-ups.
+- **React Bits**: `SplitText` (Services and Pricing headings) and `ScrollReveal` (call-to-action banner).
+  Add another component with its official registry, TypeScript + CSS version:
+
+  ```sh
+  npx shadcn@4.23.0 add @react-bits/<Name>-TS-CSS
+  npm install --save-exact gsap@3.15.1 @gsap/react@2.1.2   # the installer loosens the version pins; this restores them
+  ```
+
+  Pick components that only need `gsap` (or nothing) to keep the site light.
+
+Visitors whose device asks for reduced motion get no animation and normal scrolling.
+Versions are pinned exactly: `lenis` 1.3.27, `gsap` 3.15.1, `@gsap/react` 2.1.2.
 
 ## Publishing
 

@@ -1,5 +1,6 @@
 // ScrollReveal from React Bits (https://reactbits.dev), TypeScript + CSS version, repo commit a30a9da.
 // Copyright (c) 2026 David Haz. MIT + Commons Clause license: see ./LICENSE.md in this folder.
+// Installed with: npx shadcn@4.23.0 add @react-bits/<Name>-TS-CSS (see components.json).
 // Local changes are marked with "Jaider:" comments.
 
 'use client';
