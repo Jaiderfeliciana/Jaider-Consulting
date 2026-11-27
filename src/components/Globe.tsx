@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 // The sphere is see-through: the far side is drawn fainter than the near side.
 // Built once with a fixed seed, so it looks the same on every visit.
 
-const BRAND = { line: [74, 45, 190], hub: [217, 78, 203], dot: [106, 63, 242] };
+const BRAND = { line: [76, 38, 214], hub: [217, 78, 203], dot: [92, 52, 230] };
 
 // Small deterministic random generator (same globe every time).
 function rng(seed: number) {
@@ -108,7 +108,7 @@ export default function Globe() {
       }
 
       // Lines, far side first and faint, near side last and stronger.
-      ctx.lineWidth = 0.55;
+      ctx.lineWidth = 0.85;
       for (let b = 0; b < BUCKETS; b++) {
         ctx.beginPath();
         for (let e = 0; e < edges.length; e += 2) {
@@ -117,7 +117,7 @@ export default function Globe() {
           if (Math.min(BUCKETS - 1, Math.floor(depth * BUCKETS)) !== b) continue;
           ctx.moveTo(sx[i], sy[i]); ctx.lineTo(sx[j], sy[j]);
         }
-        ctx.strokeStyle = rgba(BRAND.line, 0.06 + (b / (BUCKETS - 1)) * 0.34);
+        ctx.strokeStyle = rgba(BRAND.line, 0.14 + (b / (BUCKETS - 1)) * 0.56);
         ctx.stroke();
       }
 
@@ -127,10 +127,10 @@ export default function Globe() {
         for (let i = 0; i < count; i++) {
           const depth = (sz[i] + 1) / 2;
           if (Math.min(BUCKETS - 1, Math.floor(depth * BUCKETS)) !== b) continue;
-          const r = 0.45 + depth * 0.9;
+          const r = 0.7 + depth * 1.3;
           ctx.moveTo(sx[i] + r, sy[i]); ctx.arc(sx[i], sy[i], r, 0, 6.283);
         }
-        ctx.fillStyle = rgba(BRAND.dot, 0.18 + (b / (BUCKETS - 1)) * 0.72);
+        ctx.fillStyle = rgba(BRAND.dot, 0.3 + (b / (BUCKETS - 1)) * 0.7);
         ctx.fill();
       }
 
@@ -139,13 +139,13 @@ export default function Globe() {
         const depth = (sz[i] + 1) / 2;
         if (depth < 0.45) return;
         const pulse = reduce ? 1 : 0.75 + 0.25 * Math.sin(ts * 0.0018 + n * 1.7);
-        const glow = ctx.createRadialGradient(sx[i], sy[i], 0, sx[i], sy[i], 14 * pulse);
-        glow.addColorStop(0, rgba(BRAND.hub, 0.45 * depth));
+        const glow = ctx.createRadialGradient(sx[i], sy[i], 0, sx[i], sy[i], 20 * pulse);
+        glow.addColorStop(0, rgba(BRAND.hub, 0.7 * depth));
         glow.addColorStop(1, rgba(BRAND.hub, 0));
         ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(sx[i], sy[i], 14 * pulse, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx[i], sy[i], 20 * pulse, 0, 6.283); ctx.fill();
         ctx.fillStyle = rgba(BRAND.hub, 0.55 + 0.45 * depth);
-        ctx.beginPath(); ctx.arc(sx[i], sy[i], 1.6 + depth * 1.4, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx[i], sy[i], 2.2 + depth * 1.8, 0, 6.283); ctx.fill();
       });
 
       if (!reduce && visible) raf = requestAnimationFrame(draw);
