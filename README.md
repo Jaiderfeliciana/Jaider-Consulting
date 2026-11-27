@@ -87,6 +87,10 @@ Public pages only; the admin panel scrolls normally.
   loaded by `src/app/(site)/layout.tsx`. It runs on GSAP's clock and keeps ScrollTrigger in sync.
   Phones keep their own touch scrolling. Link to a section with a normal `href="#id"`: Lenis glides there.
   For a box with its own scrollbar, add `data-lenis-prevent` to it.
+- **Cinematic homepage scenes** (`HomeMotion.tsx`): the headline lines slide up out of masks, the hero
+  layers move at different speeds, and three scenes pin (hold still) while they play: the statement whose
+  words light up (text in `manifesto` in `src/content/site.ts`), the services sliding sideways (wide screens
+  only), and the call-to-action banner opening in a circle.
 - **Scroll-synced animations** (GSAP ScrollTrigger with `scrub`): tied to the scroll position, so they play
   forward when scrolling down and rewind when scrolling up. Homepage: `src/components/motion/HomeMotion.tsx`
   (hero exit, section and card reveals, price cards tipping up, counting numbers, process bars, photo
@@ -101,7 +105,7 @@ Public pages only; the admin panel scrolls normally.
   scroll) and the **digital rain** behind the call-to-action banner
   (`src/components/motion/CtaRain.tsx`) are drawn on a plain canvas, no library. Both pause when off
   screen, use fewer points/columns on phones and stay still for reduced motion.
-- **React Bits**: `SplitText` (Services and Pricing headings) and `ScrollReveal` (call-to-action banner).
+- **React Bits**: `SplitText` (Services and Pricing headings) and `Grainient` (site background).
   Add another component with its official registry, TypeScript + CSS version:
 
   ```sh

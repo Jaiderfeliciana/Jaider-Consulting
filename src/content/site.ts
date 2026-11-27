@@ -83,6 +83,14 @@ export const booking = {
 
 export const showPricing = true;
 
+// The statement on the homepage whose words light up one by one while the section stays in place.
+// Words listed in `highlight` light up in violet (write them exactly as in the text, punctuation included).
+export const manifesto = {
+  label: "Why it works",
+  text: "People in Aruba look you up on their phone before they ever call. I make sure they find you, trust you and message you.",
+  highlight: ["find", "trust", "message"],
+};
+
 export const stats = [
   { value: "2 rounds", label: "Of changes included" },
   { value: "8", label: "Services under one roof" },

@@ -31,7 +31,7 @@ export default function SmoothScroll() {
     <ReactLenis
       root
       ref={lenisRef}
-      options={{ autoRaf: false, anchors: true, lerp: 0.1 }}
+      options={{ autoRaf: false, anchors: true, lerp: 0.08 }}
     >
       <SyncScrollTrigger />
     </ReactLenis>

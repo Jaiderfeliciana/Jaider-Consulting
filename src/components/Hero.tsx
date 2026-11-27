@@ -14,7 +14,9 @@ export default function Hero() {
         <div className="hero-copy">
           <p className="hero-kicker"><span />Websites · Social media · Ads — Aruba</p>
           <h1>
-            Websites that<br />bring you<br /><span className="gradient-text">more customers</span>.
+            <span className="line"><span>Websites that</span></span>
+            <span className="line"><span>bring you</span></span>
+            <span className="line"><span><span className="gradient-text">more customers</span>.</span></span>
           </h1>
           <p className="hero-lede">
             I build fast, professional websites and run your social media and ads, so people find you online,

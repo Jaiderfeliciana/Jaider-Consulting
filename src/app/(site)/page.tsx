@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Photos from "@/components/Photos";
 import Stats from "@/components/Stats";
+import Manifesto from "@/components/Manifesto";
 import Services from "@/components/Services";
 import Course from "@/components/Course";
 import Pricing from "@/components/Pricing";
@@ -31,6 +32,7 @@ export default function Home() {
         <Hero />
         <Photos />
         <Stats />
+        <Manifesto />
         <Services />
         <Course />
         {showPricing && <Pricing />}

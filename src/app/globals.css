@@ -554,3 +554,32 @@ section[id] { scroll-margin-top: 76px; }
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: var(--gradient); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .scroll-progress { display: none; } }
 @media print { .scroll-progress { display: none; } }
+
+/* ---------- cinematic scroll scenes (HomeMotion.tsx) ---------- */
+/* Hero headline lines: each line is a mask its text slides up out of. The padding keeps
+   descenders (g, y) from being clipped. */
+.hero h1 .line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.hero h1 .line > span { display: inline-block; }
+
+/* Scene 1: statement whose words light up while the section stays in place. */
+.manifesto { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: clamp(56px, 8vw, 120px) var(--gutter); border-bottom: 1px solid var(--line); }
+.manifesto-inner { max-width: 1100px; margin: 0 auto; text-align: center; }
+.manifesto-label { margin-bottom: clamp(18px, 3vw, 28px); }
+.manifesto-text { margin: 0 auto; max-width: 20ch; font-family: var(--font-display); font-weight: 500; font-size: clamp(32px, 5.4vw, 76px); line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; color: var(--ink); }
+.mw { display: inline; }
+.mw-hot { color: var(--violet-text); }
+
+/* Scene 2: services slide sideways (added by HomeMotion on wide screens only).
+   More compact while it plays, so heading and cards fit on one screen together. */
+.services-h { overflow: hidden; padding-top: clamp(32px, 4vh, 56px); padding-bottom: clamp(32px, 4vh, 56px); }
+.services-h .section-head { margin-bottom: clamp(18px, 3vh, 32px); }
+.services-h .services-title { font-size: clamp(32px, 4vw, 52px); max-width: 22ch; }
+.services-h .service-img { aspect-ratio: 16 / 9; margin-bottom: 14px; }
+.services-h .service { padding: 20px; }
+.services-h .card-grid { display: flex; flex-wrap: nowrap; width: max-content; will-change: transform; }
+.services-h .card-grid > * { flex: none; width: clamp(300px, 27vw, 370px); }
+
+/* Scene 3: the banner opens in a circle (clip-path set by HomeMotion); while it plays it fills
+   the screen below the menu bar, like a film scene. */
+#cta .cta { will-change: clip-path; }
+.cta-cinema .cta { min-height: calc(100vh - 77px - 2 * clamp(20px, 3vw, 40px)); min-height: calc(100svh - 77px - 2 * clamp(20px, 3vw, 40px)); }

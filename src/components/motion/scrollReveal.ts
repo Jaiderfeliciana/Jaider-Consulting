@@ -33,7 +33,7 @@ export function scrubReveal(elements: HTMLElement[], opts: { y?: number; from?: 
 // Everything in the page's sections except headings React Bits animates (data-motion) and the
 // hero, which has its own animation. Grids are revealed card by card instead of as one block.
 export const REVEAL_SELECTOR = [
-  "main section:not(.hero):not(.svc-hero) > div > *:not([data-motion]):not(.card-grid):not(.packages):not(.process-grid):not(.svc-included):not(.svc-more-links)",
+  "main section:not(.hero):not(.svc-hero):not(.manifesto):not(.cta-wrap) > div > *:not([data-motion]):not(.card-grid):not(.packages):not(.process-grid):not(.svc-included):not(.svc-more-links)",
   ".card-grid > *",
   ".process-grid > *",
   ".svc-included > *",
