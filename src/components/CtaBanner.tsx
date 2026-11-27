@@ -1,3 +1,4 @@
+import ScrollReveal from "./reactbits/ScrollReveal";
 
 export default function CtaBanner() {
   return (
@@ -5,9 +6,11 @@ export default function CtaBanner() {
       <div className="container cta">
         <div aria-hidden="true" className="cta-glow-1" />
         <div aria-hidden="true" className="cta-glow-2" />
-        <div className="cta-copy">
+        <div className="cta-copy" data-motion>
           <p>Ready when you are</p>
-          <h2>More customers start with one message.</h2>
+          <ScrollReveal baseOpacity={0.15} baseRotation={2} blurStrength={6} wordAnimationEnd="center center">
+            More customers start with one message.
+          </ScrollReveal>
         </div>
         <div className="cta-actions">
           <a href="/book" className="btn btn-soft">Book a free consultation</a>

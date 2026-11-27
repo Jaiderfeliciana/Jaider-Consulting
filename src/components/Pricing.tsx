@@ -1,11 +1,22 @@
 import { monthlyTerms, packages } from "@/content/site";
+import SplitText from "./reactbits/SplitText";
 
 export default function Pricing() {
   return (
     <section id="pricing" className="section">
       <div className="container">
-        <div className="section-head">
-          <h2 className="h2">Clear packages, no surprises.</h2>
+        <div className="section-head" data-motion>
+          <SplitText
+            tag="h2"
+            className="h2"
+            text="Clear packages, no surprises."
+            splitType="chars"
+            effect="blur"
+            delay={22}
+            duration={0.9}
+            textAlign="left"
+            rootMargin="-60px"
+          />
           <p className="eyebrow">03 / Pricing</p>
         </div>
         <div className="packages">

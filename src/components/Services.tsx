@@ -1,13 +1,24 @@
 import Image from "next/image";
 import { services } from "@/content/site";
 import { servicePageFor } from "@/content/servicePages";
+import SplitText from "./reactbits/SplitText";
 
 export default function Services() {
   return (
     <section id="services" className="section">
       <div className="container">
-        <div className="section-head">
-          <h2 className="h2 services-title">Everything your business needs to get found online.</h2>
+        <div className="section-head" data-motion>
+          <SplitText
+            tag="h2"
+            className="h2 services-title"
+            text="Everything your business needs to get found online."
+            splitType="words"
+            mask
+            delay={45}
+            duration={1}
+            textAlign="left"
+            rootMargin="-60px"
+          />
           <p className="eyebrow">01 / Services</p>
         </div>
         <div className="card-grid">

@@ -11,7 +11,7 @@ import Process from "@/components/Process";
 import CtaBanner from "@/components/CtaBanner";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import Reveal from "@/components/Reveal";
+import HomeMotion from "@/components/motion/HomeMotion";
 import { showPricing } from "@/content/site";
 
 export const metadata: Metadata = pageMeta({
@@ -39,7 +39,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-      <Reveal />
+      <HomeMotion />
     </>
   );
 }
