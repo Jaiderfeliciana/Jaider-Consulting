@@ -89,6 +89,9 @@ Public pages only; the admin panel scrolls normally.
   For a box with its own scrollbar, add `data-lenis-prevent` to it.
 - **GSAP + ScrollTrigger** animate the homepage in `src/components/motion/HomeMotion.tsx`
   (hero entrance, fade-ups, photo parallax). Add `data-motion` to an element to keep it out of the fade-ups.
+- **Hero globe** (`src/components/Globe.tsx`) and the **digital rain** behind the call-to-action banner
+  (`src/components/motion/CtaRain.tsx`) are drawn on a plain canvas, no library. Both pause when off
+  screen, use fewer points/columns on phones and stay still for reduced motion.
 - **React Bits**: `SplitText` (Services and Pricing headings) and `ScrollReveal` (call-to-action banner).
   Add another component with its official registry, TypeScript + CSS version:
 

@@ -1,9 +1,11 @@
 import ScrollReveal from "./reactbits/ScrollReveal";
+import CtaRain from "./motion/CtaRain";
 
 export default function CtaBanner() {
   return (
     <section className="cta-wrap">
       <div className="container cta">
+        <CtaRain />
         <div aria-hidden="true" className="cta-glow-1" />
         <div aria-hidden="true" className="cta-glow-2" />
         <div className="cta-copy" data-motion>
