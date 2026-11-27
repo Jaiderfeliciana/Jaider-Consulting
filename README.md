@@ -87,14 +87,18 @@ Public pages only; the admin panel scrolls normally.
   loaded by `src/app/(site)/layout.tsx`. It runs on GSAP's clock and keeps ScrollTrigger in sync.
   Phones keep their own touch scrolling. Link to a section with a normal `href="#id"`: Lenis glides there.
   For a box with its own scrollbar, add `data-lenis-prevent` to it.
-- **GSAP + ScrollTrigger** animate the homepage in `src/components/motion/HomeMotion.tsx`
-  (hero entrance, fade-ups, photo parallax). Add `data-motion` to an element to keep it out of the fade-ups.
+- **Scroll-synced animations** (GSAP ScrollTrigger with `scrub`): tied to the scroll position, so they play
+  forward when scrolling down and rewind when scrolling up. Homepage: `src/components/motion/HomeMotion.tsx`
+  (hero exit, section and card reveals, price cards tipping up, counting numbers, process bars, photo
+  parallax); service pages: `ServiceMotion.tsx`; shared reveal: `scrollReveal.ts`; top progress bar:
+  `ScrollProgress.tsx`. Add `data-motion` to an element to keep it out of the reveals.
 - **Site background** (`src/components/motion/SiteBackground.tsx`): React Bits **Grainient**, a slowly flowing
   lavender/pink gradient behind every public page (drawn at half resolution to stay light), whose colours
   shift towards rose as you scroll (GSAP ScrollTrigger, smoothed by Lenis). Phones and reduced-motion visitors
   get the same gradient as a still CSS background. Its colours are light enough to keep all text readable
   (4.5:1); small labels on the background use `--violet-text`.
-- **Hero globe** (`src/components/Globe.tsx`) and the **digital rain** behind the call-to-action banner
+- **Hero globe** (`src/components/Globe.tsx`, WebGL: drawn by the graphics card; it turns and tips with the
+  scroll) and the **digital rain** behind the call-to-action banner
   (`src/components/motion/CtaRain.tsx`) are drawn on a plain canvas, no library. Both pause when off
   screen, use fewer points/columns on phones and stay still for reduced motion.
 - **React Bits**: `SplitText` (Services and Pricing headings) and `ScrollReveal` (call-to-action banner).

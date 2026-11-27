@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Header from "./Header";
 import Footer from "./Footer";
 import Contact from "./Contact";
+import ServiceMotion from "./motion/ServiceMotion";
 import { contact, services, type Service } from "@/content/site";
 import { servicePages, type ServicePage } from "@/content/servicePages";
 import { pageMeta, siteUrl } from "@/lib/seo";
@@ -203,6 +204,7 @@ export default function ServicePageView({ slug }: { slug: string }) {
         </section>
       </main>
       <Footer />
+      <ServiceMotion />
     </>
   );
 }

@@ -8,6 +8,7 @@ export default function Process() {
         <div className="process-grid">
           {processSteps.map((s, i) => (
             <div key={s.title} className="step">
+              <span className="step-bar" aria-hidden="true" />
               <p className="step-num">{String(i + 1).padStart(2, "0")}</p>
               <h3>{s.title}</h3>
               <p>{s.text}</p>

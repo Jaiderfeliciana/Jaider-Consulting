@@ -3,55 +3,60 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { REVEAL_SELECTOR, scrubReveal } from "./scrollReveal";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// Homepage animations (GSAP + ScrollTrigger). Replaces the old CSS fade-in (Reveal.tsx).
-// Everything sits inside gsap.matchMedia, so visitors who ask their device for reduced motion
-// see the page as it is, with no animation, and everything is undone when the page is left.
+// Homepage animations. Apart from the hero's entrance, everything is scroll-synced (GSAP ScrollTrigger
+// with scrub, smoothed by Lenis): it plays forward as you scroll down and rewinds as you scroll up.
+// Everything sits inside gsap.matchMedia, so visitors who ask their device for reduced motion see the
+// page as it is, and everything is undone when the page is left.
 export default function HomeMotion() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // 1. Hero: kicker, headline lines, text and buttons rise in one after another.
-      gsap.from(".hero-copy > *", {
-        y: 28,
-        opacity: 0,
-        duration: 0.9,
-        ease: "power3.out",
-        stagger: 0.08,
-        delay: 0.1,
+      // 1. Hero entrance on load: kicker, headline, text and buttons rise in one after another.
+      gsap.from(".hero-copy > *", { y: 28, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.1 });
+
+      // 2. Hero exit, tied to scroll: the text drifts up and fades, the globe grows.
+      //    (The globe also turns and tips with the scroll; see Globe.tsx.)
+      //    The fade only starts once most of the hero is gone, so the buttons stay fully visible while usable.
+      const heroOut = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 };
+      gsap.to(".hero-inner", { y: -90, ease: "none", scrollTrigger: heroOut });
+      gsap.to(".hero-inner", { opacity: 0.2, ease: "none", scrollTrigger: { ...heroOut, start: "65% top" } });
+      gsap.fromTo(".hero-globe canvas", { scale: 1 }, { scale: 1.22, ease: "none", scrollTrigger: heroOut });
+
+      // 3. Everything else rises in as it moves up the screen; cards one after another.
+      scrubReveal(gsap.utils.toArray<HTMLElement>(REVEAL_SELECTOR));
+
+      // 4. Price packages tip up into place.
+      scrubReveal(gsap.utils.toArray<HTMLElement>(".packages > *"), {
+        y: 80,
+        from: { rotationX: 14, scale: 0.96, transformPerspective: 1000, transformOrigin: "50% 100%" },
       });
 
-      // 2. Sections fade up as they scroll into view. Cards in a grid come in one by one.
-      //    Headings animated by React Bits (data-motion) are left to them.
-      const items = gsap.utils
-        .toArray<HTMLElement>(
-          "main section:not(.hero) > div > *:not([data-motion]):not(.card-grid):not(.packages):not(.process-grid), .card-grid > *, .packages > *, .process-grid > *",
-        );
-      gsap.set(items, { y: 36, opacity: 0 });
-      ScrollTrigger.batch(items, {
-        start: "top 88%",
-        once: true,
-        onEnter: (batch) => {
-          // After a jump (refresh mid-page, back button), items the page skipped over show at once,
-          // so only what is actually on screen animates and nothing waits for its turn.
-          const above = batch.filter((el) => el.getBoundingClientRect().bottom < 0);
-          gsap.set(above, { y: 0, opacity: 1, overwrite: true });
-          const onScreen = batch.filter((el) => !above.includes(el));
-          gsap.to(onScreen, {
-            y: 0,
-            opacity: 1,
-            duration: 0.8,
-            ease: "power3.out",
-            stagger: { each: 0.09, amount: Math.min(0.6, 0.09 * onScreen.length) },
-            overwrite: true,
-          });
-        },
+      // 5. Numbers count up with the scroll ("8", "100%", "24h").
+      gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
+        const end = Number(el.dataset.count);
+        const n = { v: 0 };
+        gsap.to(n, {
+          v: end,
+          ease: "none",
+          onUpdate: () => { el.textContent = String(Math.round(n.v)); },
+          scrollTrigger: { trigger: el, start: "top 95%", end: "top 60%", scrub: 0.6 },
+        });
       });
 
-      // 3. Photos drift slightly slower than the page (parallax).
+      // 6. Process: a gradient bar fills across the four steps, one after another.
+      const bars = gsap.utils.toArray<HTMLElement>(".step-bar");
+      if (bars.length) {
+        gsap
+          .timeline({ scrollTrigger: { trigger: ".process-grid", start: "top 85%", end: "bottom 55%", scrub: 0.6 } })
+          .fromTo(bars, { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: 1, duration: 1 });
+      }
+
+      // 7. Photos drift slightly slower than the page (parallax).
       gsap.utils.toArray<HTMLElement>(".photo img").forEach((img) => {
         gsap.fromTo(
           img,

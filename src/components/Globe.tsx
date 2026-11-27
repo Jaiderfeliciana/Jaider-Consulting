@@ -1,13 +1,20 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Rotating "plexus" globe behind the hero headline: hundreds of points clustered on a sphere,
-// each joined to its nearest neighbours by fine lines, with a few bright hubs.
-// The sphere is see-through: the far side is drawn fainter than the near side.
+gsap.registerPlugin(ScrollTrigger);
+
+// Rotating "plexus" globe behind the hero headline, drawn with WebGL (the graphics card):
+// hundreds of points clustered on a sphere, each joined to its nearest neighbours by fine lines,
+// with a few glowing hubs. The sphere is see-through: the far side is fainter than the near side.
+// Scroll-synced: while the hero scrolls away the globe turns further and tips forward
+// (GSAP ScrollTrigger, smoothed by Lenis), and turns back when you scroll up.
 // Built once with a fixed seed, so it looks the same on every visit.
 
 const BRAND = { line: [76, 38, 214], hub: [217, 78, 203], dot: [92, 52, 230] };
+const LINE_WIDTH = 0.85; // CSS pixels
 
 // Small deterministic random generator (same globe every time).
 function rng(seed: number) {
@@ -73,80 +80,229 @@ function build(count: number): Globe {
   return { pts, edges, hubs };
 }
 
-const BUCKETS = 6; // lines are grouped by depth so each group is drawn in one go (fast)
+// ---------- WebGL ----------
+
+// Shared vertex maths: turn a point on the unit sphere, then place it on screen.
+const PROJECT = `
+uniform vec2 uRes;
+uniform float uRadius;
+uniform float uRot;
+uniform float uTilt;
+vec3 turn(vec3 p) {
+  float cr = cos(uRot), sr = sin(uRot), ct = cos(uTilt), st = sin(uTilt);
+  float x = p.x * cr + p.z * sr;
+  float z0 = -p.x * sr + p.z * cr;
+  return vec3(x, p.y * ct - z0 * st, p.y * st + z0 * ct);
+}
+vec2 toScreen(vec3 q) { return uRes * 0.5 + q.xy * uRadius; }
+vec4 toClip(vec2 s) { vec2 c = s / uRes * 2.0 - 1.0; return vec4(c.x, -c.y, 0.0, 1.0); }
+`;
+
+// Lines are drawn as thin quads: WebGL can't draw lines wider than one device pixel everywhere.
+const LINE_VS = `
+attribute vec3 aA;
+attribute vec3 aB;
+attribute vec2 aCorner;
+uniform float uWidth;
+varying float vDepth;
+${PROJECT}
+void main() {
+  vec3 a = turn(aA);
+  vec3 b = turn(aB);
+  vec2 sa = toScreen(a);
+  vec2 sb = toScreen(b);
+  vec2 dir = normalize(sb - sa + vec2(1e-5, 0.0));
+  vec2 normal = vec2(-dir.y, dir.x);
+  vec2 s = mix(sa, sb, aCorner.x) + normal * aCorner.y * uWidth * 0.5;
+  vDepth = ((a.z + b.z) * 0.5 + 1.0) * 0.5;
+  gl_Position = toClip(s);
+}`;
+
+const LINE_FS = `
+precision mediump float;
+uniform vec3 uColor;
+varying float vDepth;
+void main() {
+  float a = 0.14 + vDepth * 0.56;
+  gl_FragColor = vec4(uColor * a, a);
+}`;
+
+const POINT_VS = `
+attribute vec3 aP;
+attribute float aHub;
+uniform float uDpr;
+uniform float uTime;
+varying float vDepth;
+varying float vHub;
+${PROJECT}
+void main() {
+  vec3 q = turn(aP);
+  vDepth = (q.z + 1.0) * 0.5;
+  vHub = aHub;
+  float pulse = 0.75 + 0.25 * sin(uTime * 1.8 + aP.x * 9.0);
+  float size = aHub > 0.5 ? 40.0 * pulse : 1.4 + vDepth * 2.6;
+  if (aHub > 0.5 && vDepth < 0.45) size = 0.0;
+  gl_PointSize = size * uDpr;
+  gl_Position = toClip(toScreen(q));
+}`;
+
+const POINT_FS = `
+precision mediump float;
+uniform vec3 uDot;
+uniform vec3 uHubColor;
+varying float vDepth;
+varying float vHub;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  if (d > 1.0) discard;
+  if (vHub > 0.5) {
+    float core = 1.0 - smoothstep(0.16, 0.22, d);
+    float glow = (1.0 - d) * (1.0 - d) * 0.7 * vDepth;
+    float a = max(core * (0.55 + 0.45 * vDepth), glow);
+    gl_FragColor = vec4(uHubColor * a, a);
+  } else {
+    float a = (0.3 + vDepth * 0.7) * (1.0 - smoothstep(0.7, 1.0, d));
+    gl_FragColor = vec4(uDot * a, a);
+  }
+}`;
+
+function program(gl: WebGLRenderingContext, vs: string, fs: string) {
+  const make = (type: number, src: string) => {
+    const s = gl.createShader(type);
+    if (!s) return null;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  const v = make(gl.VERTEX_SHADER, vs), f = make(gl.FRAGMENT_SHADER, fs), p = gl.createProgram();
+  if (!v || !f || !p) return null;
+  gl.attachShader(p, v);
+  gl.attachShader(p, f);
+  gl.linkProgram(p);
+  gl.deleteShader(v);
+  gl.deleteShader(f);
+  return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+}
+
+const rgb = (c: number[]) => c.map((v) => v / 255);
 
 export default function Globe() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const cv = ref.current;
-    const ctx = cv?.getContext("2d");
-    if (!cv || !ctx) return;
+    const gl = cv?.getContext("webgl", { premultipliedAlpha: true, antialias: true, alpha: true });
+    if (!cv || !gl) return; // no WebGL: the globe is decorative, so the page simply goes without it
 
     const small = window.matchMedia("(max-width: 700px)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const { pts, edges, hubs } = build(small ? 700 : 1500);
     const count = pts.length / 3;
-    const sx = new Float32Array(count), sy = new Float32Array(count), sz = new Float32Array(count);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rgba = (c: number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+
+    const lineProg = program(gl, LINE_VS, LINE_FS);
+    const pointProg = program(gl, POINT_VS, POINT_FS);
+    if (!lineProg || !pointProg) return;
+
+    // Lines: 6 vertices (two triangles) per edge: end A, end B, corner.
+    const edgeCount = edges.length / 2;
+    const lineData = new Float32Array(edgeCount * 6 * 8);
+    const corners = [[0, -1], [1, -1], [1, 1], [0, -1], [1, 1], [0, 1]];
+    let o = 0;
+    for (let e = 0; e < edgeCount; e++) {
+      const i = edges[e * 2], j = edges[e * 2 + 1];
+      for (const [t, side] of corners) {
+        lineData.set([pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2], pts[j * 3], pts[j * 3 + 1], pts[j * 3 + 2], t, side], o);
+        o += 8;
+      }
+    }
+    const lineBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, lineData, gl.STATIC_DRAW);
+
+    // Points, then hubs (drawn last so they glow on top).
+    const pointData = new Float32Array((count + hubs.length) * 4);
+    for (let i = 0; i < count; i++) pointData.set([pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2], 0], i * 4);
+    hubs.forEach((i, n) => pointData.set([pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2], 1], (count + n) * 4));
+    const pointBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, pointData, gl.STATIC_DRAW);
+
+    const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n);
+    const attr = {
+      a: gl.getAttribLocation(lineProg, "aA"),
+      b: gl.getAttribLocation(lineProg, "aB"),
+      corner: gl.getAttribLocation(lineProg, "aCorner"),
+      p: gl.getAttribLocation(pointProg, "aP"),
+      hub: gl.getAttribLocation(pointProg, "aHub"),
+    };
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    // Scroll-synced spin: 0 at the top of the page, 1 once the hero has scrolled away.
+    const scroll = { target: 0, eased: 0 };
+    const st = reduce
+      ? null
+      : ScrollTrigger.create({
+          trigger: cv.closest(".hero") ?? cv,
+          start: "top top",
+          end: "bottom top",
+          onUpdate: (self) => { scroll.target = self.progress; },
+        });
 
     let raf = 0;
     let visible = true;
     const draw = (ts: number) => {
-      const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const R = Math.min(w, h) * 0.46, cx = w / 2, cy = h / 2;
-      const rot = reduce ? 0.9 : ts * 0.00005, tilt = 0.38;
-      const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
-      for (let i = 0; i < count; i++) {
-        const px = pts[i * 3], py = pts[i * 3 + 1], pz = pts[i * 3 + 2];
-        const x = px * cr + pz * sr, z0 = -px * sr + pz * cr;
-        const y = py * ct - z0 * st, z = py * st + z0 * ct;
-        sx[i] = cx + x * R; sy[i] = cy + y * R; sz[i] = z;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
       }
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
 
-      // Lines, far side first and faint, near side last and stronger.
-      ctx.lineWidth = 0.85;
-      for (let b = 0; b < BUCKETS; b++) {
-        ctx.beginPath();
-        for (let e = 0; e < edges.length; e += 2) {
-          const i = edges[e], j = edges[e + 1];
-          const depth = ((sz[i] + sz[j]) / 2 + 1) / 2;
-          if (Math.min(BUCKETS - 1, Math.floor(depth * BUCKETS)) !== b) continue;
-          ctx.moveTo(sx[i], sy[i]); ctx.lineTo(sx[j], sy[j]);
-        }
-        ctx.strokeStyle = rgba(BRAND.line, 0.14 + (b / (BUCKETS - 1)) * 0.56);
-        ctx.stroke();
-      }
+      scroll.eased += (scroll.target - scroll.eased) * 0.12;
+      const rot = reduce ? 0.9 : ts * 0.00005 + scroll.eased * Math.PI * 0.9;
+      const tilt = 0.38 + scroll.eased * 0.35;
 
-      // Points: tiny, slightly bigger and darker on the near side.
-      for (let b = 0; b < BUCKETS; b++) {
-        ctx.beginPath();
-        for (let i = 0; i < count; i++) {
-          const depth = (sz[i] + 1) / 2;
-          if (Math.min(BUCKETS - 1, Math.floor(depth * BUCKETS)) !== b) continue;
-          const r = 0.7 + depth * 1.3;
-          ctx.moveTo(sx[i] + r, sy[i]); ctx.arc(sx[i], sy[i], r, 0, 6.283);
-        }
-        ctx.fillStyle = rgba(BRAND.dot, 0.3 + (b / (BUCKETS - 1)) * 0.7);
-        ctx.fill();
-      }
+      const shared = (p: WebGLProgram) => {
+        gl.uniform2f(u(p, "uRes"), w, h);
+        gl.uniform1f(u(p, "uRadius"), Math.min(w, h) * 0.46);
+        gl.uniform1f(u(p, "uRot"), rot);
+        gl.uniform1f(u(p, "uTilt"), tilt);
+      };
 
-      // Bright hubs with a soft glow (near side only), gently pulsing.
-      hubs.forEach((i, n) => {
-        const depth = (sz[i] + 1) / 2;
-        if (depth < 0.45) return;
-        const pulse = reduce ? 1 : 0.75 + 0.25 * Math.sin(ts * 0.0018 + n * 1.7);
-        const glow = ctx.createRadialGradient(sx[i], sy[i], 0, sx[i], sy[i], 20 * pulse);
-        glow.addColorStop(0, rgba(BRAND.hub, 0.7 * depth));
-        glow.addColorStop(1, rgba(BRAND.hub, 0));
-        ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(sx[i], sy[i], 20 * pulse, 0, 6.283); ctx.fill();
-        ctx.fillStyle = rgba(BRAND.hub, 0.55 + 0.45 * depth);
-        ctx.beginPath(); ctx.arc(sx[i], sy[i], 2.2 + depth * 1.8, 0, 6.283); ctx.fill();
-      });
+      gl.useProgram(lineProg);
+      shared(lineProg);
+      gl.uniform1f(u(lineProg, "uWidth"), LINE_WIDTH);
+      gl.uniform3fv(u(lineProg, "uColor"), rgb(BRAND.line));
+      gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+      gl.enableVertexAttribArray(attr.a);
+      gl.vertexAttribPointer(attr.a, 3, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(attr.b);
+      gl.vertexAttribPointer(attr.b, 3, gl.FLOAT, false, 32, 12);
+      gl.enableVertexAttribArray(attr.corner);
+      gl.vertexAttribPointer(attr.corner, 2, gl.FLOAT, false, 32, 24);
+      gl.drawArrays(gl.TRIANGLES, 0, edgeCount * 6);
+      gl.disableVertexAttribArray(attr.a);
+      gl.disableVertexAttribArray(attr.b);
+      gl.disableVertexAttribArray(attr.corner);
+
+      gl.useProgram(pointProg);
+      shared(pointProg);
+      gl.uniform1f(u(pointProg, "uDpr"), dpr);
+      gl.uniform1f(u(pointProg, "uTime"), reduce ? 0 : ts / 1000);
+      gl.uniform3fv(u(pointProg, "uDot"), rgb(BRAND.dot));
+      gl.uniform3fv(u(pointProg, "uHubColor"), rgb(BRAND.hub));
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf);
+      gl.enableVertexAttribArray(attr.p);
+      gl.vertexAttribPointer(attr.p, 3, gl.FLOAT, false, 16, 0);
+      gl.enableVertexAttribArray(attr.hub);
+      gl.vertexAttribPointer(attr.hub, 1, gl.FLOAT, false, 16, 12);
+      gl.drawArrays(gl.POINTS, 0, count + hubs.length);
+      gl.disableVertexAttribArray(attr.p);
+      gl.disableVertexAttribArray(attr.hub);
 
       if (!reduce && visible) raf = requestAnimationFrame(draw);
     };
@@ -159,7 +315,16 @@ export default function Globe() {
     });
     io.observe(cv);
     raf = requestAnimationFrame(draw);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      st?.kill();
+      gl.deleteBuffer(lineBuf);
+      gl.deleteBuffer(pointBuf);
+      gl.deleteProgram(lineProg);
+      gl.deleteProgram(pointProg);
+    };
   }, []);
 
   return <canvas ref={ref} />;
