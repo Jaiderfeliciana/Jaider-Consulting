@@ -89,6 +89,11 @@ Public pages only; the admin panel scrolls normally.
   For a box with its own scrollbar, add `data-lenis-prevent` to it.
 - **GSAP + ScrollTrigger** animate the homepage in `src/components/motion/HomeMotion.tsx`
   (hero entrance, fade-ups, photo parallax). Add `data-motion` to an element to keep it out of the fade-ups.
+- **Site background** (`src/components/motion/SiteBackground.tsx`): React Bits **Grainient**, a slowly flowing
+  lavender/pink gradient behind every public page (drawn at half resolution to stay light), whose colours
+  shift towards rose as you scroll (GSAP ScrollTrigger, smoothed by Lenis). Phones and reduced-motion visitors
+  get the same gradient as a still CSS background. Its colours are light enough to keep all text readable
+  (4.5:1); small labels on the background use `--violet-text`.
 - **Hero globe** (`src/components/Globe.tsx`) and the **digital rain** behind the call-to-action banner
   (`src/components/motion/CtaRain.tsx`) are drawn on a plain canvas, no library. Both pause when off
   screen, use fewer points/columns on phones and stay still for reduced motion.
