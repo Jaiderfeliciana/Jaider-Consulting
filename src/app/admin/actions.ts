@@ -68,10 +68,33 @@ export async function setClientStatus(form: FormData) {
   revalidatePath("/admin", "layout");
 }
 
+// Saves every field of a client from the profile page.
+export async function updateClient(_prev: { error: string; saved: boolean }, form: FormData) {
+  await requireAdmin();
+  const id = text(form, "id", 64);
+  const client = (await data.getClients()).find((c) => c.id === id);
+  if (!client) return { error: "This client no longer exists.", saved: false };
+  const name = text(form, "name", 120);
+  if (!name) return { error: "The client needs a name.", saved: false };
+  await data.saveClient({
+    ...client,
+    name,
+    business: text(form, "business", 120),
+    contact: text(form, "contact", 160),
+    links: text(form, "links", 300),
+    service: text(form, "service", 80),
+    status: asStatus(text(form, "status")),
+    notes: text(form, "notes", 2000),
+  });
+  revalidatePath("/admin", "layout");
+  return { error: "", saved: true };
+}
+
 export async function removeClient(form: FormData) {
   await requireAdmin();
   await data.deleteClient(text(form, "id", 64));
   revalidatePath("/admin", "layout");
+  if (text(form, "back", 10) === "list") redirect("/admin/clients");
 }
 
 // ---------- payments ----------

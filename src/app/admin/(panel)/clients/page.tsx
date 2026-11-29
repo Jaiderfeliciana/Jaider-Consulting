@@ -1,23 +1,57 @@
-import { NotConnected, PageHead } from "@/components/admin/Bits";
-import ConfirmButton from "@/components/admin/ConfirmButton";
-import { addClient, removeClient, setClientStatus } from "@/app/admin/actions";
-import { getClients } from "@/lib/admin/data";
+import Link from "next/link";
+import { NotConnected, PageHead, Stat } from "@/components/admin/Bits";
+import { addClient } from "@/app/admin/actions";
+import { getAgreements, getClients, getPayments } from "@/lib/admin/data";
+import { getBookings } from "@/lib/admin/cal";
 import { fromDb } from "@/lib/admin/load";
 import { adminConfig } from "@/lib/admin/config";
+import { dateTime, money, shortDate } from "@/lib/admin/dates";
+import { agreementsFor, bookingsFor, emailOf, paymentsFor, phoneOf, totalOf, waHref } from "@/lib/admin/clientRecords";
 import { contactTopics } from "@/content/site";
 
-export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ add?: string }> }) {
-  const { add } = await searchParams;
-  const clients = await fromDb(getClients);
-  if (!("data" in clients)) {
-    return <><PageHead icon="users" title="Clients" /><NotConnected what="The database" error={"error" in clients ? clients.error : undefined} /></>;
+// All clients at a glance: who they are, how to reach them, what they've paid, contract and next session.
+// Search and the status filter work through the address bar (?q=…&status=…), so they also work without JavaScript.
+export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ add?: string; q?: string; status?: string }> }) {
+  const { add, q = "", status = "" } = await searchParams;
+  const loaded = await fromDb(() => Promise.all([getClients(), getPayments(), getAgreements()]));
+  if (!("data" in loaded)) {
+    return <><PageHead icon="users" title="Clients" /><NotConnected what="The database" error={"error" in loaded ? loaded.error : undefined} /></>;
   }
-  const list = clients.data;
+  const [clients, payments, agreements] = loaded.data;
+  const { upcoming } = await getBookings();
+
+  const rows = clients.map((c) => {
+    const paid = paymentsFor(c, payments);
+    const contracts = agreementsFor(c, agreements);
+    const next = bookingsFor(c, upcoming).find((b) => b.status !== "cancelled");
+    return { c, total: totalOf(paid), contracts, next };
+  });
+
+  const needle = q.trim().toLowerCase();
+  const shown = rows.filter(({ c }) =>
+    (!status || c.status === status) &&
+    (!needle || [c.name, c.business, c.contact, c.links, c.service, c.notes].some((f) => f.toLowerCase().includes(needle))));
+
+  const count = (s: string) => clients.filter((c) => c.status === s).length;
+  const allPaid = rows.reduce((s, r) => s + r.total, 0);
+
   return (
     <>
-      <PageHead icon="users" title="Clients" sub={`${list.length} client${list.length === 1 ? "" : "s"} · ${adminConfig.clientStatuses.map((s) => `${list.filter((c) => c.status === s).length} ${s.toLowerCase()}`).join(" · ")}`} />
+      <PageHead
+        icon="users"
+        title="Clients"
+        sub="Everything about every client in one place. Open a client to see and edit all their details."
+        action={<Link href="/admin/clients?add=1#add" className="a-btn a-btn-primary">+ Add client</Link>}
+      />
 
-      <details className="card add-card" open={list.length === 0 || add === "1"} id="add">
+      <section className="stats-row">
+        <Stat dark label="Clients" value={String(clients.length)} note={`${count("Lead")} lead${count("Lead") === 1 ? "" : "s"}`} />
+        <Stat label="Active" value={String(count("Active"))} />
+        <Stat label="Done" value={String(count("Done"))} />
+        <Stat label="Paid by clients" value={money(allPaid)} note="all recorded payments" />
+      </section>
+
+      <details className="card add-card" open={clients.length === 0 || add === "1"} id="add">
         <summary>+ Add a client</summary>
         <form action={addClient} className="a-form">
           <label>Name<input name="name" required placeholder="Maria Croes" /></label>
@@ -35,40 +69,61 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         </form>
       </details>
 
-      {list.length === 0 ? <p className="muted">No clients yet. Add your first one above.</p> : (
-        <div className="client-grid">
-          {list.map((c) => (
-            <article key={c.id} className="card client">
-              <div className="client-top">
-                <div>
-                  <h3>{c.name}</h3>
-                  {c.business && <p className="muted">{c.business}</p>}
-                </div>
-                <span className={`pill pill-${c.status.toLowerCase()}`}>{c.status}</span>
-              </div>
-              <dl>
-                {c.service && <><dt>Service</dt><dd>{c.service}</dd></>}
-                {c.contact && <><dt>Contact</dt><dd>{c.contact}</dd></>}
-                {c.links && <><dt>Links</dt><dd>{c.links}</dd></>}
-                {c.notes && <><dt>Notes</dt><dd className="pre">{c.notes}</dd></>}
-              </dl>
-              <div className="client-actions">
-                <form action={setClientStatus} className="inline-form">
-                  <input type="hidden" name="id" value={c.id} />
-                  <select name="status" defaultValue={c.status} aria-label={`Status of ${c.name}`}>
-                    {adminConfig.clientStatuses.map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                  <button type="submit" className="a-btn a-btn-small">Update</button>
-                </form>
-                <form action={removeClient}>
-                  <input type="hidden" name="id" value={c.id} />
-                  <ConfirmButton message={`Delete ${c.name}? This can't be undone.`}>Delete</ConfirmButton>
-                </form>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      <div className="card">
+        <form className="client-filter" role="search">
+          <label className="client-search">
+            <span className="sr-only">Search clients</span>
+            <input type="search" name="q" defaultValue={q} placeholder="Search name, business, contact, notes…" />
+          </label>
+          <label>
+            <span className="sr-only">Status</span>
+            <select name="status" defaultValue={status}>
+              <option value="">All statuses</option>
+              {adminConfig.clientStatuses.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="a-btn a-btn-small">Filter</button>
+          {(q || status) && <Link href="/admin/clients" className="a-link">Clear</Link>}
+        </form>
+
+        {clients.length === 0 ? (
+          <p className="muted">No clients yet. Add your first one above.</p>
+        ) : shown.length === 0 ? (
+          <p className="muted">No clients match this search.</p>
+        ) : (
+          <div className="table-wrap">
+            <table className="table client-table">
+              <thead>
+                <tr><th>Client</th><th>Status</th><th>Service</th><th>Contact</th><th className="num">Paid</th><th>Contract</th><th>Next session</th><th>Added</th></tr>
+              </thead>
+              <tbody>
+                {shown.map(({ c, total, contracts, next }) => {
+                  const email = emailOf(c.contact), phone = phoneOf(c.contact);
+                  const signed = contracts.find((a) => a.provider) ?? contracts[0];
+                  return (
+                    <tr key={c.id}>
+                      <td>
+                        <Link href={`/admin/clients/${c.id}`} className="client-name">{c.name}</Link>
+                        {c.business && <span className="client-sub">{c.business}</span>}
+                      </td>
+                      <td><span className={`pill pill-${c.status.toLowerCase()}`}>{c.status}</span></td>
+                      <td>{c.service || "—"}</td>
+                      <td>
+                        {phone ? <a href={waHref(phone)} target="_blank" rel="noopener">{c.contact}</a>
+                          : email ? <a href={`mailto:${email}`}>{c.contact}</a> : c.contact || "—"}
+                      </td>
+                      <td className="num">{total ? money(total) : "—"}</td>
+                      <td>{signed ? (signed.provider ? <span className="pill pill-active">Signed</span> : <span className="pill pill-lead">Awaiting you</span>) : "—"}</td>
+                      <td>{next ? dateTime(next.start) : "—"}</td>
+                      <td>{shortDate(c.createdAt.slice(0, 10))}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </>
   );
 }
