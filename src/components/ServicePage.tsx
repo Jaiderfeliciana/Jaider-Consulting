@@ -7,6 +7,7 @@ import ServiceMotion from "./motion/ServiceMotion";
 import { contact, services, type Service } from "@/content/site";
 import { servicePages, type ServicePage } from "@/content/servicePages";
 import { pageMeta, siteUrl } from "@/lib/seo";
+import { shareCard } from "@/lib/shareCard";
 
 const serviceOf = (page: ServicePage): Service => {
   const s = services.find((x) => x.title === page.service);
@@ -32,6 +33,25 @@ export function servicePageMeta(slug: string): Metadata {
     description: fill(page.metaDescription, s),
     path: `/${page.slug}`,
     shareTitle: `${page.h1[0]}${page.h1[1]}`,
+    image: null, // its own card: opengraph-image.tsx in the page's folder
+  });
+}
+
+// Share card for a service page: its headline and price, in the site's share-card design.
+export const serviceShareAlt = (slug: string) => {
+  const page = pageBySlug(slug);
+  return `${page.h1[0]}${page.h1[1]} — ${serviceOf(page).price}`;
+};
+
+export function serviceShareCard(slug: string) {
+  const page = pageBySlug(slug);
+  const s = serviceOf(page);
+  return shareCard({
+    kicker: page.kicker,
+    headline: page.h1[0].trim().replace(/,$/, ""),
+    highlight: `${page.h1[1]}.`,
+    pill: s.priceNote ? `${s.price} ${s.priceNote.split(" · ")[0]}` : s.price,
+    headlineSize: 64,
   });
 }
 
