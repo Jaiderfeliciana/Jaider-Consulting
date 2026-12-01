@@ -76,6 +76,25 @@ async function drawCode(ctx: CanvasRenderingContext2D, url: string, x: number, y
   ctx.drawImage(img, bx + pad, by + pad * 1.05, badge - pad * 2, (badge - pad * 2) * (870 / 900));
 }
 
+// A line in spaced-out capitals, drawn letter by letter: spacing characters render at different
+// widths on different phones, which pushed letters off the image. Shrinks to fit if it's long.
+function drawSpaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, size: number) {
+  const measure = (px: number) => {
+    ctx.font = `500 ${px}px "IBM Plex Mono", monospace`;
+    const gap = px * 0.12;
+    const widths = [...text].map((ch) => ctx.measureText(ch).width);
+    return { gap, widths, total: widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, widths.length - 1) };
+  };
+  let px = size;
+  let m = measure(px);
+  while (m.total > maxWidth && px > 14) { px -= 1; m = measure(px); }
+  let cx = x;
+  [...text].forEach((ch, i) => {
+    ctx.fillText(ch, cx, y);
+    cx += m.widths[i] + m.gap;
+  });
+}
+
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const lines: string[] = [];
   let line = "";
@@ -131,8 +150,7 @@ export async function drawQrPoster(
   // Kicker and headline.
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#5b34d6";
-  ctx.font = '500 30px "IBM Plex Mono", monospace';
-  ctx.fillText(opts.kicker.toUpperCase().split("").join(" "), left, y);
+  drawSpaced(ctx, opts.kicker.toUpperCase(), left, y, W - left * 2, 30);
   y += story ? 30 : 22;
   const hSize = story ? 96 : 74;
   ctx.font = `700 ${hSize}px "Space Grotesk", sans-serif`;
