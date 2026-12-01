@@ -44,6 +44,7 @@ export default function SetupPage() {
       </Step>
       <Step done title="Admin password">
         <p>Your password is the <code>ADMIN_PASSWORD</code> environment variable in Vercel. To change it, edit it there and redeploy; everyone who is logged in will be logged out.</p>
+        <p>Shekainah Creighton logs in with her own password: the <code>ADMIN_PASSWORD_SHEKAINAH</code> environment variable. Until it is set she can't log in. Use a different password from yours; the panel shows who is logged in.</p>
       </Step>
     </>
   );

@@ -16,15 +16,20 @@ const text = (form: FormData, key: string, max = 300) => String(form.get(key) ??
 // ---------- login ----------
 
 export async function login(_prev: { error: string }, form: FormData) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return { error: "No admin password is set yet. Add ADMIN_PASSWORD in Vercel first." };
+  if (!process.env.ADMIN_PASSWORD) return { error: "No admin password is set yet. Add ADMIN_PASSWORD in Vercel first." };
   const given = text(form, "password", 200);
   const hash = (s: string) => createHash("sha256").update(s).digest();
-  if (!timingSafeEqual(hash(given), hash(expected))) {
+  // Each person has their own password; the one that matches decides who is logged in.
+  let user: string | null = null;
+  for (const u of adminConfig.users) {
+    const expected = process.env[u.passwordEnv];
+    if (expected && timingSafeEqual(hash(given), hash(expected)) && !user) user = u.id;
+  }
+  if (!user) {
     await new Promise((r) => setTimeout(r, 800)); // slow down password guessing
     return { error: "That password is not correct." };
   }
-  (await cookies()).set(SESSION_COOKIE, await createSessionValue(), {
+  (await cookies()).set(SESSION_COOKIE, await createSessionValue(user), {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax",
     path: "/", maxAge: SESSION_DAYS * 86400,
   });

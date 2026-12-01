@@ -1,4 +1,4 @@
-import { agreement } from "@/content/agreement";
+import { agreement, introFor, providersFor } from "@/content/agreement";
 import type { Agreement } from "@/lib/admin/data";
 
 const when = (iso: string) =>
@@ -16,7 +16,7 @@ export default function AgreementDocument({ signed, signatures }: {
         <h1>{agreement.title}</h1>
         <p className="doc-site">Website: <a href="https://www.jaiderfeliciana.com">www.jaiderfeliciana.com</a></p>
       </header>
-      <p>{agreement.intro}</p>
+      <p>{introFor(signed?.version ?? agreement.version)}</p>
       <ol className="doc-terms">
         {agreement.sections.map((s) => (
           <li key={s.title}>
@@ -48,7 +48,7 @@ export default function AgreementDocument({ signed, signatures }: {
               <p className="doc-date">Date: {when(signed.signedAt)}</p>
             </div>
             <div>
-              <h2>Jaider Feliciana</h2>
+              <h2>{providersFor(signed.version).join(" & ")}</h2>
               {signed.provider && signatures?.provider
                 ? <img src={signatures.provider} alt={`Signature of ${signed.provider.name}`} />
                 : <p className="doc-missing">Awaiting signature</p>}

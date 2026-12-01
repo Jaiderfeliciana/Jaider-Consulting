@@ -6,9 +6,11 @@ import ConfirmButton from "@/components/admin/ConfirmButton";
 import { PageHead } from "@/components/admin/Bits";
 import { removeAgreement } from "@/app/admin/actions";
 import { getAgreement, isDbConfigured } from "@/lib/admin/data";
+import { requireAdmin } from "@/lib/admin/auth";
 
 export default async function AgreementView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const user = await requireAdmin();
   if (!isDbConfigured()) notFound();
   const found = await getAgreement(id);
   if (!found) notFound();
@@ -25,7 +27,7 @@ export default async function AgreementView({ params }: { params: Promise<{ id: 
         <div className="card no-print">
           <h2>Countersign</h2>
           <p className="muted">Sign below to complete the agreement. The client&apos;s copy updates automatically.</p>
-          <CountersignForm id={a.id} />
+          <CountersignForm id={a.id} signer={user.name} />
         </div>
       )}
       <AgreementDocument signed={a} signatures={signatures} />

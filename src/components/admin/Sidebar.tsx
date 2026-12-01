@@ -9,7 +9,7 @@ import { adminNav, isActive } from "./nav";
 import { logout } from "@/app/admin/actions";
 
 // Grouped admin sidebar. On phones it folds into a menu button.
-export default function Sidebar() {
+export default function Sidebar({ user }: { user: { name: string; initials: string; role: string } }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -50,10 +50,10 @@ export default function Sidebar() {
           <a href="/book" target="_blank" rel="noopener"><Icon name="calendar" size={17} /> Booking page ↗</a>
         </div>
         <div className="side-user">
-          <span className="side-avatar">JF</span>
+          <span className="side-avatar">{user.initials}</span>
           <span className="side-user-text">
-            <span className="side-user-name">Jaider Feliciana</span>
-            <span className="side-user-role">Administrator</span>
+            <span className="side-user-name">{user.name}</span>
+            <span className="side-user-role">{user.role}</span>
           </span>
           <form action={logout}>
             <button type="submit" className="side-logout" aria-label="Log out" title="Log out"><Icon name="logout" size={18} /></button>

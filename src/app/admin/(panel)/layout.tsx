@@ -4,10 +4,10 @@ import { requireAdmin } from "@/lib/admin/auth";
 export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const user = await requireAdmin();
   return (
     <div className="panel">
-      <Sidebar />
+      <Sidebar user={{ name: user.name, initials: user.initials, role: user.role }} />
       <main className="panel-main">{children}</main>
     </div>
   );

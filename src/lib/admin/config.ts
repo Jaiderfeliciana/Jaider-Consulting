@@ -2,6 +2,13 @@
 export const adminConfig = {
   // Client statuses, in the order a client usually moves through them.
   clientStatuses: ["Lead", "Active", "Done"] as const,
+
+  // Who can log in to the admin panel. Each person has their own password, stored as an environment
+  // variable in Vercel (never in this code). Someone whose variable isn't set simply can't log in.
+  users: [
+    { id: "jaider", name: "Jaider Feliciana", initials: "JF", role: "Administrator", passwordEnv: "ADMIN_PASSWORD" },
+    { id: "shekainah", name: "Shekainah Creighton", initials: "SC", role: "Business partner", passwordEnv: "ADMIN_PASSWORD_SHEKAINAH" },
+  ],
 };
 
 // Services grouped into families for the "Top services" ring. Each family keeps the same

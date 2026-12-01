@@ -1,11 +1,25 @@
 // The client service agreement shown on /agreement.
 // When you change the terms, also change `version`: every signed agreement keeps the version it was signed under.
 
+// The people who make up the "Service Provider", per version of the terms. A signed agreement is
+// always shown with the names of the version it was signed under.
+const providersByVersion: Record<string, string[]> = {
+  "2026-11": ["Jaider Feliciana"],
+  "2026-12": ["Jaider Feliciana", "Shekainah Creighton"],
+};
+
+export const providersFor = (version: string) => providersByVersion[version] ?? providersByVersion[agreement.version];
+
+export function introFor(version: string) {
+  const names = providersFor(version);
+  return names.length === 1
+    ? `This agreement establishes the terms between ${names[0]} ("Service Provider") and the client ("Client") for the requested services.`
+    : `This agreement establishes the terms between ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}, business partners (together the "Service Provider"), and the client ("Client") for the requested services.`;
+}
+
 export const agreement = {
-  version: "2026-11",
+  version: "2026-12",
   title: "Client Service Agreement",
-  intro:
-    'This agreement establishes the terms between Jaider Feliciana ("Service Provider") and the client ("Client") for the requested services.',
   sections: [
     {
       title: "Services",
@@ -34,7 +48,7 @@ export const agreement = {
     },
     {
       title: "Results & Guarantees",
-      text: "Jaider Feliciana provides professional digital services but does not guarantee specific sales, website traffic, advertising results, Google rankings or business growth.",
+      text: "The Service Provider provides professional digital services but does not guarantee specific sales, website traffic, advertising results, Google rankings or business growth.",
     },
     {
       title: "Client Responsibilities",
