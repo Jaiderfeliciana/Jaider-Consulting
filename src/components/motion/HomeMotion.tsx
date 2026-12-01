@@ -33,7 +33,6 @@ export default function HomeMotion() {
         // Parallax: layers move at different speeds as the hero scrolls away, like a camera moving.
         const hero = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
         gsap.to(".hero-inner", { yPercent: -18, ease: "none", scrollTrigger: hero }); // text: fastest away
-        gsap.to(".hero-globe p", { yPercent: 60, ease: "none", scrollTrigger: hero }); // name: slow
         gsap.fromTo(".hero-globe canvas", { y: 0, scale: 1 }, { y: 140, scale: 1.22, ease: "none", scrollTrigger: hero });
         // The text fades once most of the hero is gone (the buttons stay usable while on screen).
         gsap.to(".hero-inner", { opacity: 0, ease: "none", scrollTrigger: { ...hero, start: "35% top", end: "90% top" } });

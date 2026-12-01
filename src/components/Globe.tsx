@@ -186,16 +186,76 @@ function program(gl: WebGLRenderingContext, vs: string, fs: string) {
 
 const rgb = (c: number[]) => c.map((v) => v / 255);
 
+// ---------- The name, wrapped around the globe like a ring ----------
+// The letters sit on a ring just outside the sphere and turn with it: bright and readable at the front,
+// narrower as they curve around the sides, and faint and mirrored across the back (seen "through" the
+// globe). Drawn on a transparent 2D canvas on top of the WebGL one, with the same rotation.
+const NAME = "JAIDER FELICIANA";
+const RING = 1.06; // ring radius, relative to the globe (just outside it)
+
+function drawName(
+  ctx: CanvasRenderingContext2D, w: number, h: number, dpr: number, rot: number, tilt: number,
+) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const R = Math.min(w, h) * 0.46;
+  const size = Math.max(16, R * 0.12);
+  // Repeat the name (with a dot between) often enough to fill the ring.
+  const slots = Math.floor((2 * Math.PI * R * RING) / (size * 1.02));
+  const unit = `${NAME} · `;
+  const text = unit.repeat(Math.ceil(slots / unit.length)).slice(0, slots);
+  const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const turn = (x: number, y: number, z: number) => {
+    const x1 = x * cr + z * sr, z0 = -x * sr + z * cr;
+    return [x1, y * ct - z0 * st, y * st + z0 * ct];
+  };
+  const letters = [...text].map((ch, i) => {
+    const a = -(i / slots) * Math.PI * 2;
+    const [x, y, z] = turn(Math.cos(a) * RING, 0, Math.sin(a) * RING);
+    const [tx, ty] = turn(Math.sin(a), 0, -Math.cos(a)); // direction the text runs in
+    return { ch, i, sx: w / 2 + x * R, sy: h / 2 + y * R, z, tx, ty };
+  });
+  ctx.font = `600 ${size}px "Space Grotesk", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  // Far side first, near side on top.
+  letters.sort((p, q) => p.z - q.z).forEach(({ ch, i, sx, sy, z, tx, ty }) => {
+    if (ch === " ") return;
+    const front = z > 0;
+    const width = Math.hypot(tx, ty); // shrinks as the letter turns away
+    if (width < 0.08) return;
+    const near = (z / RING + 1) / 2; // 0 = far back, 1 = front
+    // Violet to pink along the name.
+    const k = (i % unit.length) / (unit.length - 1);
+    const r = Math.round(106 + (217 - 106) * k), g = Math.round(63 + (78 - 63) * k), b = Math.round(242 + (203 - 242) * k);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(Math.atan2(ty, tx));
+    ctx.scale(width, front ? 1 : -1); // seen from behind, the letters are mirrored
+    if (front) {
+      ctx.shadowColor = "rgba(255, 255, 255, 0.9)";
+      ctx.shadowBlur = 10;
+    }
+    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${front ? 0.35 + 0.6 * near : 0.08 + 0.12 * near})`;
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+  });
+}
+
 export default function Globe() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const nameRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const cv = ref.current;
+    const nameCv = nameRef.current;
     const gl = cv?.getContext("webgl", { premultipliedAlpha: true, antialias: true, alpha: true });
     if (!cv || !gl) return; // no WebGL: the globe is decorative, so the page simply goes without it
 
     const small = window.matchMedia("(max-width: 700px)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // On phones only the edge of the globe shows, so the name is left out there.
+    const nameCtx = small ? null : nameCv?.getContext("2d") ?? null;
     const { pts, edges, hubs } = build(small ? 700 : 1500);
     const count = pts.length / 3;
 
@@ -304,6 +364,14 @@ export default function Globe() {
       gl.disableVertexAttribArray(attr.p);
       gl.disableVertexAttribArray(attr.hub);
 
+      if (nameCtx && nameCv) {
+        if (nameCv.width !== cv.width || nameCv.height !== cv.height) {
+          nameCv.width = cv.width;
+          nameCv.height = cv.height;
+        }
+        drawName(nameCtx, w, h, dpr, rot, tilt);
+      }
+
       if (!reduce && visible) raf = requestAnimationFrame(draw);
     };
 
@@ -327,5 +395,10 @@ export default function Globe() {
     };
   }, []);
 
-  return <canvas ref={ref} />;
+  return (
+    <>
+      <canvas ref={ref} />
+      <canvas ref={nameRef} />
+    </>
+  );
 }
