@@ -376,8 +376,38 @@ section[id] { scroll-margin-top: 76px; }
   .wa-float { width: 58px; padding: 0; }
   .wa-float-label { display: none; }
 }
-/* Room at the end of the page so the button never covers the footer links. */
-.footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* ---------- floating Share button (above the WhatsApp button) ---------- */
+.share { position: fixed; z-index: 41; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.share-float {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; min-width: 48px; padding: 0 16px 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--gradient); color: #fff; font-family: var(--font-display); font-weight: 500; font-size: 15px;
+  box-shadow: 0 10px 26px rgba(106, 63, 242, 0.32), 0 2px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.share-float:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(106, 63, 242, 0.4), 0 2px 6px rgba(0, 0, 0, 0.12); }
+.share-float:focus-visible { outline: 3px solid var(--violet-2); outline-offset: 3px; }
+.share-menu {
+  min-width: 210px; padding: 8px; border-radius: 16px; background: #fff; border: 1px solid var(--line-2);
+  box-shadow: 0 18px 50px rgba(26, 20, 60, 0.18); display: grid; gap: 2px;
+}
+.share-menu-title { margin: 4px 10px 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.share-menu a, .share-menu button {
+  display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink); font-size: 15px; text-align: left; cursor: pointer;
+}
+.share-menu a:hover, .share-menu button:hover, .share-menu a:focus-visible, .share-menu button:focus-visible { background: var(--bg-alt); color: var(--violet-text); outline: none; }
+.share-menu svg { flex: none; color: var(--violet-text); }
+@media (max-width: 700px) {
+  /* Centred above the 58px WhatsApp circle. */
+  .share { right: calc(23px + env(safe-area-inset-right, 0px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  .share-float { width: 48px; padding: 0; }
+  .share-float-label { display: none; }
+}
+@media print { .share { display: none; } }
+
+/* Room at the end of the page so the buttons never cover the footer links. */
+.footer { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
 @media print { .wa-float { display: none; } }
 
 /* ---------- client service agreement ---------- */
@@ -451,7 +481,7 @@ section[id] { scroll-margin-top: 76px; }
 @media print {
   @page { margin: 16mm; }
   body, .admin { background: #fff !important; }
-  .header, .footer, .wa-float, .no-print, .side, .page-head, .signed-banner, .sign-form { display: none !important; }
+  .header, .footer, .wa-float, .share, .no-print, .side, .page-head, .signed-banner, .sign-form { display: none !important; }
   .panel { display: block !important; }
   .section, .panel-main, .agreement-page { padding: 0 !important; }
   .agreement-doc { border: 0 !important; box-shadow: none !important; padding: 0 !important; font-size: 12pt; }
