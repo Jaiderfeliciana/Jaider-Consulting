@@ -121,6 +121,37 @@ export async function addPayment(form: FormData) {
   revalidatePath("/admin", "layout");
 }
 
+// Money a client still owes: not counted as income until it's marked as paid.
+export async function addPendingPayment(form: FormData) {
+  await requireAdmin();
+  const amount = Math.round(Number(text(form, "amount", 20).replace(/[^0-9.]/g, "")) * 100) / 100;
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(text(form, "due", 10)) ? text(form, "due", 10) : "";
+  if (!(amount > 0)) return;
+  await data.savePayment({
+    id: randomUUID(),
+    client: text(form, "client", 120),
+    description: text(form, "description", 200),
+    amount,
+    date: due || dayKey(),
+    due,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  });
+  revalidatePath("/admin", "layout");
+}
+
+// A pending payment came in: it becomes a normal payment, dated today, with how it was paid.
+export async function markPaymentPaid(form: FormData) {
+  await requireAdmin();
+  const payment = await data.getPayment(text(form, "id", 64));
+  if (!payment || payment.status !== "pending") return;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(text(form, "date", 10)) ? text(form, "date", 10) : dayKey();
+  const { status: _pending, ...rest } = payment;
+  void _pending;
+  await data.savePayment({ ...rest, date, method: text(form, "method", 20) === "cash" ? "cash" : "transfer" });
+  revalidatePath("/admin", "layout");
+}
+
 export async function removePayment(form: FormData) {
   await requireAdmin();
   await data.deletePayment(text(form, "id", 64));

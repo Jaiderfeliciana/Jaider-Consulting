@@ -1,12 +1,13 @@
 import { NotConnected, PageHead, Stat } from "@/components/admin/Bits";
 import ConfirmButton from "@/components/admin/ConfirmButton";
-import { addPayment, removePayment } from "@/app/admin/actions";
-import { getClients, getPayments, paymentMethods, type Payment } from "@/lib/admin/data";
+import PendingPayments, { isOverdue, pendingTotal } from "@/components/admin/PendingPayments";
+import { addPayment, addPendingPayment, removePayment } from "@/app/admin/actions";
+import { getClients, getPayments, getPendingPayments, paymentMethods, type Payment } from "@/lib/admin/data";
 import { fromDb } from "@/lib/admin/load";
 import { dayKey, monthKey, money, shortDate } from "@/lib/admin/dates";
 
 export default async function EarningsPage() {
-  const [payments, clients] = await Promise.all([fromDb(getPayments), fromDb(getClients)]);
+  const [payments, clients, pendingRes] = await Promise.all([fromDb(getPayments), fromDb(getClients), fromDb(getPendingPayments)]);
   if (!("data" in payments)) {
     return <><PageHead icon="dollar" title="Finance & Payments" /><NotConnected what="The database" error={"error" in payments ? payments.error : undefined} /></>;
   }
@@ -16,18 +17,42 @@ export default async function EarningsPage() {
     list.filter((p) => p.date.startsWith(prefix) && (!method || p.method === method)).reduce((s, p) => s + p.amount, 0);
   const split = (prefix: string) => `Transfer ${money(sum(prefix, "transfer"))} · Cash ${money(sum(prefix, "cash"))}`;
   const names = "data" in clients ? clients.data.map((c) => c.business ? `${c.name} — ${c.business}` : c.name) : [];
+  const pending = "data" in pendingRes ? pendingRes.data : [];
+  const overdue = pending.filter((p) => isOverdue(p));
 
   return (
     <>
-      <PageHead icon="dollar" title="Finance & Payments" sub="Record every payment you receive; the overview adds them up." />
-      <section className="stats-row stats-3">
+      <PageHead icon="dollar" title="Finance & Payments" sub="Record every payment you receive, and money clients still owe you." />
+      <section className="stats-row">
         <Stat dark label="This month" value={money(sum(month))} note={split(month)} />
         <Stat label="This year" value={money(sum(year))} note={split(year)} />
         <Stat label="All time" value={money(list.reduce((s, p) => s + p.amount, 0))} note={`${list.length} payment${list.length === 1 ? "" : "s"}`} />
+        <Stat label="Pending" value={money(pendingTotal(pending))}
+          note={pending.length === 0 ? "nothing owed" : overdue.length ? `${money(pendingTotal(overdue))} overdue` : `${pending.length} not yet paid`} />
       </section>
 
       <div className="card">
-        <h2>Add a payment</h2>
+        <div className="card-head">
+          <h2>Pending payments</h2>
+          {overdue.length > 0 && <span className="pill pill-overdue">{overdue.length} overdue</span>}
+        </div>
+        <PendingPayments list={pending} />
+        <details className="client-add-payment">
+          <summary>+ Add money a client still owes</summary>
+          <form action={addPendingPayment} className="a-form a-form-pay">
+            <label>Client
+              <input name="client" list="client-names" placeholder="Maria Croes" />
+            </label>
+            <label>What for<input name="description" placeholder="Website design — final 50%" /></label>
+            <label>Amount (USD)<input name="amount" inputMode="decimal" required placeholder="750" /></label>
+            <label>Due date<input name="due" type="date" /></label>
+            <button type="submit" className="a-btn a-btn-primary">Add pending payment</button>
+          </form>
+        </details>
+      </div>
+
+      <div className="card">
+        <h2>Add a payment you received</h2>
         <form action={addPayment} className="a-form a-form-pay">
           <label>Client
             <input name="client" list="client-names" placeholder="Maria Croes" />
@@ -46,7 +71,7 @@ export default async function EarningsPage() {
       </div>
 
       <div className="card">
-        <h2>Payments</h2>
+        <h2>Payments received</h2>
         {list.length === 0 ? <p className="muted">No payments yet.</p> : (
           <div className="table-wrap">
             <table className="table">

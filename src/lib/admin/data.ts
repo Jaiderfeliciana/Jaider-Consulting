@@ -23,6 +23,9 @@ export type Payment = {
   date: string; // YYYY-MM-DD
   // How the money came in. Payments recorded before this was added have none.
   method?: PaymentMethod;
+  // "pending": money a client still owes (not counted as income until marked as paid).
+  status?: "pending";
+  due?: string; // YYYY-MM-DD, when a pending payment is due
   createdAt: string;
 };
 
@@ -56,8 +59,23 @@ export async function deleteClient(id: string) {
   await command("HDEL", CLIENTS, id);
 }
 
+// Money received (everything that adds up income uses this).
 export async function getPayments() {
-  return (await readHash<Payment>(PAYMENTS)).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  return (await readHash<Payment>(PAYMENTS))
+    .filter((p) => p.status !== "pending")
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+}
+
+// Money still owed, soonest due first.
+export async function getPendingPayments() {
+  return (await readHash<Payment>(PAYMENTS))
+    .filter((p) => p.status === "pending")
+    .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function getPayment(id: string) {
+  const raw = (await command("HGET", PAYMENTS, id)) as string | null;
+  return raw ? (JSON.parse(raw) as Payment) : null;
 }
 
 export async function savePayment(payment: Payment) {

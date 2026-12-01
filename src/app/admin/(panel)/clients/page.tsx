@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { NotConnected, PageHead, Stat } from "@/components/admin/Bits";
 import { addClient } from "@/app/admin/actions";
-import { getAgreements, getClients, getPayments } from "@/lib/admin/data";
+import { getAgreements, getClients, getPayments, getPendingPayments } from "@/lib/admin/data";
+import { isOverdue } from "@/components/admin/PendingPayments";
 import { getBookings } from "@/lib/admin/cal";
 import { fromDb } from "@/lib/admin/load";
 import { adminConfig } from "@/lib/admin/config";
@@ -13,18 +14,19 @@ import { contactTopics } from "@/content/site";
 // Search and the status filter work through the address bar (?q=…&status=…), so they also work without JavaScript.
 export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ add?: string; q?: string; status?: string }> }) {
   const { add, q = "", status = "" } = await searchParams;
-  const loaded = await fromDb(() => Promise.all([getClients(), getPayments(), getAgreements()]));
+  const loaded = await fromDb(() => Promise.all([getClients(), getPayments(), getAgreements(), getPendingPayments()]));
   if (!("data" in loaded)) {
     return <><PageHead icon="users" title="Clients" /><NotConnected what="The database" error={"error" in loaded ? loaded.error : undefined} /></>;
   }
-  const [clients, payments, agreements] = loaded.data;
+  const [clients, payments, agreements, pending] = loaded.data;
   const { upcoming } = await getBookings();
 
   const rows = clients.map((c) => {
     const paid = paymentsFor(c, payments);
     const contracts = agreementsFor(c, agreements);
     const next = bookingsFor(c, upcoming).find((b) => b.status !== "cancelled");
-    return { c, total: totalOf(paid), contracts, next };
+    const owedList = paymentsFor(c, pending);
+    return { c, total: totalOf(paid), owed: totalOf(owedList), late: owedList.some((p) => isOverdue(p)), contracts, next };
   });
 
   const needle = q.trim().toLowerCase();
@@ -34,6 +36,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
 
   const count = (s: string) => clients.filter((c) => c.status === s).length;
   const allPaid = rows.reduce((s, r) => s + r.total, 0);
+  const allOwed = rows.reduce((s, r) => s + r.owed, 0);
 
   return (
     <>
@@ -48,7 +51,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         <Stat dark label="Clients" value={String(clients.length)} note={`${count("Lead")} lead${count("Lead") === 1 ? "" : "s"}`} />
         <Stat label="Active" value={String(count("Active"))} />
         <Stat label="Done" value={String(count("Done"))} />
-        <Stat label="Paid by clients" value={money(allPaid)} note="all recorded payments" />
+        <Stat label="Paid by clients" value={money(allPaid)} note={allOwed ? `${money(allOwed)} still pending` : "nothing pending"} />
       </section>
 
       <details className="card add-card" open={clients.length === 0 || add === "1"} id="add">
@@ -94,10 +97,10 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <div className="table-wrap">
             <table className="table client-table">
               <thead>
-                <tr><th>Client</th><th>Status</th><th>Service</th><th>Contact</th><th className="num">Paid</th><th>Contract</th><th>Next session</th><th>Added</th></tr>
+                <tr><th>Client</th><th>Status</th><th>Service</th><th>Contact</th><th className="num">Paid</th><th className="num">Owed</th><th>Contract</th><th>Next session</th><th>Added</th></tr>
               </thead>
               <tbody>
-                {shown.map(({ c, total, contracts, next }) => {
+                {shown.map(({ c, total, owed, late, contracts, next }) => {
                   const email = emailOf(c.contact), phone = phoneOf(c.contact);
                   const signed = contracts.find((a) => a.provider) ?? contracts[0];
                   return (
@@ -113,6 +116,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                           : email ? <a href={`mailto:${email}`}>{c.contact}</a> : c.contact || "—"}
                       </td>
                       <td className="num">{total ? money(total) : "—"}</td>
+                      <td className={late ? "num owed-late" : "num"}>{owed ? money(owed) : "—"}{late && <span className="sr-only"> (overdue)</span>}</td>
                       <td>{signed ? (signed.provider ? <span className="pill pill-active">Signed</span> : <span className="pill pill-lead">Awaiting you</span>) : "—"}</td>
                       <td>{next ? dateTime(next.start) : "—"}</td>
                       <td>{shortDate(c.createdAt.slice(0, 10))}</td>
