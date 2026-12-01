@@ -23,7 +23,10 @@ export const adminNav = [
   },
   {
     group: "Agency operations",
-    pages: [{ href: "/admin/assistant", label: "AI Assistant", icon: "bolt" }],
+    pages: [
+      { href: "/admin/assistant", label: "AI Assistant", icon: "bolt" },
+      { href: "/admin/qr", label: "QR codes", icon: "qr" },
+    ],
   },
   {
     group: "System",

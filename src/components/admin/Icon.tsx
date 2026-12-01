@@ -21,6 +21,7 @@ const paths: Record<string, string> = {
   mail: "M3 6h18v12H3zM3 7l9 6 9-6",
   chevron: "M6 9l6 6 6-6",
   pen: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+  qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z",
 };
 
 export default function Icon({ name, size = 20 }: { name: keyof typeof paths | string; size?: number }) {
