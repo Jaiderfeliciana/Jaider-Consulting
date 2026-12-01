@@ -7,7 +7,7 @@ export default function Hero() {
   return (
     <section id="top" className="hero">
       <div aria-hidden="true" className="hero-globe">
-        <p>Jaider Feliciana</p>
+        <p><span>Jaider</span> <span>Feliciana</span></p>
         <Globe />
       </div>
       <div className="container hero-inner">
