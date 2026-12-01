@@ -29,11 +29,8 @@ export type Payment = {
   createdAt: string;
 };
 
-export type PaymentMethod = "cash" | "transfer";
-export const paymentMethods: { value: PaymentMethod; label: string }[] = [
-  { value: "transfer", label: "Bank transfer" },
-  { value: "cash", label: "Cash" },
-];
+import type { PaymentMethod } from "./paymentMethods";
+export { paymentMethods, type PaymentMethod } from "./paymentMethods";
 
 const CLIENTS = "jf:clients";
 const PAYMENTS = "jf:payments";

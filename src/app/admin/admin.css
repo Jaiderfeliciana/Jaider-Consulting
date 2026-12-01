@@ -500,3 +500,4 @@
 .pending-table tr.is-overdue td:first-child { color: var(--a-red); }
 .pending-table .inline-form .a-btn { min-height: 36px; }
 .owed-late { color: var(--a-red); font-weight: 500; }
+.pay-note { margin: 0; font-size: 13px; grid-column: 1 / -1; }

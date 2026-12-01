@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { NotConnected, PageHead, Stat } from "@/components/admin/Bits";
 import ClientDetailsForm from "@/components/admin/ClientDetailsForm";
 import ConfirmButton from "@/components/admin/ConfirmButton";
-import { addPayment, addPendingPayment, removeClient, toggleTask } from "@/app/admin/actions";
+import { removeClient, toggleTask } from "@/app/admin/actions";
+import PaymentForm from "@/components/admin/PaymentForm";
 import PendingPayments, { isOverdue } from "@/components/admin/PendingPayments";
-import { getAgreements, getClients, getPayments, getPendingPayments, getTasks, paymentMethods } from "@/lib/admin/data";
+import { getAgreements, getClients, getPayments, getPendingPayments, getTasks } from "@/lib/admin/data";
 import { getBookings, isCalConfigured } from "@/lib/admin/cal";
 import { fromDb } from "@/lib/admin/load";
 import { dateTime, dayKey, money, shortDate } from "@/lib/admin/dates";
@@ -109,16 +110,6 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           {owedLate.length > 0 && <span className="pill pill-overdue">{owedLate.length} overdue</span>}
         </div>
         <PendingPayments list={owed} showClient={false} />
-        <details className="client-add-payment">
-          <summary>+ Add money {client.name} still owes</summary>
-          <form action={addPendingPayment} className="a-form a-form-pay">
-            <input type="hidden" name="client" value={paymentLabel(client)} />
-            <label>What for<input name="description" placeholder={`${client.service || "Website design"} — final 50%`} /></label>
-            <label>Amount (USD)<input name="amount" inputMode="decimal" required placeholder="750" /></label>
-            <label>Due date<input name="due" type="date" /></label>
-            <button type="submit" className="a-btn a-btn-primary">Add pending payment</button>
-          </form>
-        </details>
       </div>
 
       <div className="card">
@@ -141,19 +132,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </div>
         )}
         <details className="client-add-payment">
-          <summary>+ Record a payment from {client.name}</summary>
-          <form action={addPayment} className="a-form a-form-pay">
-            <input type="hidden" name="client" value={paymentLabel(client)} />
-            <label>What for<input name="description" placeholder={`${client.service || "Website design"} — deposit`} /></label>
-            <label>Amount (USD)<input name="amount" inputMode="decimal" required placeholder="500" /></label>
-            <label>Date<input name="date" type="date" defaultValue={dayKey()} required /></label>
-            <label>Paid by
-              <select name="method" defaultValue="transfer">
-                {paymentMethods.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-              </select>
-            </label>
-            <button type="submit" className="a-btn a-btn-primary">Add payment</button>
-          </form>
+          <summary>+ Add a payment from {client.name} (received or pending)</summary>
+          <PaymentForm today={dayKey()} fixedClient={paymentLabel(client)} descriptionHint={`${client.service || "Website design"} — deposit`} />
         </details>
       </div>
 

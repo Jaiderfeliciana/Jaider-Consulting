@@ -107,36 +107,15 @@ export async function removeClient(form: FormData) {
 export async function addPayment(form: FormData) {
   await requireAdmin();
   const amount = Math.round(Number(text(form, "amount", 20).replace(/[^0-9.]/g, "")) * 100) / 100;
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(text(form, "date", 10)) ? text(form, "date", 10) : dayKey();
+  const given = /^\d{4}-\d{2}-\d{2}$/.test(text(form, "date", 10)) ? text(form, "date", 10) : "";
   if (!(amount > 0)) return;
-  await data.savePayment({
-    id: randomUUID(),
-    client: text(form, "client", 120),
-    description: text(form, "description", 200),
-    amount,
-    date,
-    method: text(form, "method", 20) === "cash" ? "cash" : "transfer",
-    createdAt: new Date().toISOString(),
-  });
-  revalidatePath("/admin", "layout");
-}
-
-// Money a client still owes: not counted as income until it's marked as paid.
-export async function addPendingPayment(form: FormData) {
-  await requireAdmin();
-  const amount = Math.round(Number(text(form, "amount", 20).replace(/[^0-9.]/g, "")) * 100) / 100;
-  const due = /^\d{4}-\d{2}-\d{2}$/.test(text(form, "due", 10)) ? text(form, "due", 10) : "";
-  if (!(amount > 0)) return;
-  await data.savePayment({
-    id: randomUUID(),
-    client: text(form, "client", 120),
-    description: text(form, "description", 200),
-    amount,
-    date: due || dayKey(),
-    due,
-    status: "pending",
-    createdAt: new Date().toISOString(),
-  });
+  const base = { id: randomUUID(), client: text(form, "client", 120), description: text(form, "description", 200), amount, createdAt: new Date().toISOString() };
+  if (text(form, "status", 20) === "pending") {
+    // Not paid yet: the date is the due date (optional); it isn't income until marked as paid.
+    await data.savePayment({ ...base, date: given || dayKey(), due: given, status: "pending" });
+  } else {
+    await data.savePayment({ ...base, date: given || dayKey(), method: text(form, "method", 20) === "cash" ? "cash" : "transfer" });
+  }
   revalidatePath("/admin", "layout");
 }
 
