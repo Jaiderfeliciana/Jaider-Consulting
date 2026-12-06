@@ -9,6 +9,8 @@ import seoImg from "@/assets/services/seo.png";
 import consultImg from "@/assets/services/consult.png";
 import courseImg from "@/assets/services/course.png";
 import aiBotImg from "@/assets/services/ai-bot.png";
+import advenzaDesktop from "@/assets/portfolio/advenza-desktop.jpg";
+import advenzaMobile from "@/assets/portfolio/advenza-mobile.jpg";
 
 // Your working hours. Shown in the Contact section and on the /book planner.
 // The hours clients can actually book are set in Cal.com under "Availability"; keep both the same.
@@ -295,4 +297,39 @@ export const contactTopics = [
   "Standard package",
   "Pro package",
   "Something else",
+];
+
+// Portfolio: websites you built, shown in the "Selected work" section on the homepage.
+// To add one: put a desktop screenshot (1600×1000) and a phone screenshot (600 wide) in
+// src/assets/portfolio/, import them at the top of this file, and add an entry below.
+export type Project = {
+  name: string;
+  url: string;
+  label: string; // the address as shown on the button
+  category: string;
+  role: string; // what you did
+  description: string;
+  features: string[];
+  desktop: StaticImageData;
+  mobile: StaticImageData;
+};
+
+export const portfolio: Project[] = [
+  {
+    name: "Advenza Experience",
+    url: "https://www.goadvenza.com/",
+    label: "goadvenza.com",
+    category: "Private transport · Aruba",
+    role: "Website design & development",
+    description:
+      "A bold, cinematic website for a private transport company in Aruba: VIP rides, airport transfers, island tours and nights out, built to turn visitors into bookings.",
+    features: [
+      "Fleet overview with rates and packages per vehicle",
+      "Book a ride in 60 seconds",
+      "WhatsApp button on every page",
+      "Mobile-first, fast and dark-themed to match the brand",
+    ],
+    desktop: advenzaDesktop,
+    mobile: advenzaMobile,
+  },
 ];

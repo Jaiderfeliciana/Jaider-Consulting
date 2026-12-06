@@ -611,3 +611,28 @@ section[id] { scroll-margin-top: 76px; }
    the screen below the menu bar, like a film scene. */
 #cta .cta { will-change: clip-path; }
 .cta-cinema .cta { min-height: calc(100vh - 77px - 2 * clamp(20px, 3vw, 40px)); min-height: calc(100svh - 77px - 2 * clamp(20px, 3vw, 40px)); }
+
+/* ---------- portfolio ("Selected work") ---------- */
+.portfolio-title { max-width: 18ch; }
+.projects { display: grid; gap: clamp(40px, 6vw, 80px); }
+.project { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.project-media { position: relative; padding: 0 clamp(28px, 6vw, 70px) clamp(36px, 5vw, 60px) 0; }
+.browser { border-radius: 14px; overflow: hidden; background: #0b0a10; border: 1px solid var(--line-2); box-shadow: 0 30px 70px rgba(26, 20, 60, 0.25); }
+.browser-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: #1b1824; }
+.browser-bar > span:not(.browser-url) { width: 10px; height: 10px; border-radius: 50%; background: #3a3646; }
+.browser-url { margin-left: 10px; padding: 3px 12px; border-radius: 6px; background: #2a2635; color: #b9b4cc; font-family: var(--font-mono); font-size: 12px; }
+.browser img { display: block; width: 100%; height: auto; }
+.phone { position: absolute; right: 0; bottom: 0; width: clamp(110px, 17vw, 180px); padding: 7px; border-radius: 26px; background: #111018; box-shadow: 0 24px 50px rgba(26, 20, 60, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); }
+.phone img { display: block; width: 100%; height: auto; border-radius: 20px; }
+.project-category { margin: 0 0 10px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet-text); }
+.project h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.03em; line-height: 1.05; }
+.project-role { margin: 8px 0 18px; font-size: 15px; color: var(--muted); }
+.project-desc { margin: 0 0 18px; color: var(--ink-2); line-height: 1.6; }
+.project-features { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 10px; }
+.project-features li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 15px; color: var(--ink-2); }
+.project-features .chip-check { font-weight: 700; }
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.project-actions .btn { min-height: 52px; padding: 0 26px; }
+@media (max-width: 900px) {
+  .project { grid-template-columns: minmax(0, 1fr); }
+}

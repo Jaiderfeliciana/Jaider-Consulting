@@ -9,6 +9,7 @@ export default function Header() {
       </a>
       <nav className="nav">
         <a href="/#services" className="nav-link">services</a>
+        <a href="/#work" className="nav-link">work</a>
         <a href="/#course" className="nav-link">course</a>
         <a href="/#pricing" className="nav-link">pricing</a>
         <a href="/book" className="btn btn-primary nav-cta">free consultation</a>

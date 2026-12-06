@@ -6,6 +6,7 @@ import Photos from "@/components/Photos";
 import Stats from "@/components/Stats";
 import Manifesto from "@/components/Manifesto";
 import Services from "@/components/Services";
+import Portfolio from "@/components/Portfolio";
 import Course from "@/components/Course";
 import Pricing from "@/components/Pricing";
 import Process from "@/components/Process";
@@ -34,6 +35,7 @@ export default function Home() {
         <Stats />
         <Manifesto />
         <Services />
+        <Portfolio />
         <Course />
         {showPricing && <Pricing />}
         <Process />
