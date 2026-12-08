@@ -116,7 +116,7 @@ export default function HomeMotion() {
         }
 
         // Photos drift slower than the page.
-        gsap.utils.toArray<HTMLElement>(".photo img").forEach((img) => {
+        gsap.utils.toArray<HTMLElement>(".photo:not(.photo-person) img").forEach((img) => {
           gsap.fromTo(
             img,
             { yPercent: -6, scale: 1.12 },
