@@ -11,6 +11,7 @@ import courseImg from "@/assets/services/course.png";
 import aiBotImg from "@/assets/services/ai-bot.png";
 import advenzaDesktop from "@/assets/portfolio/advenza-desktop.jpg";
 import advenzaMobile from "@/assets/portfolio/advenza-mobile.jpg";
+import advenzaLogo from "@/assets/clients/advenza-logo.png";
 
 // Your working hours. Shown in the Contact section and on the /book planner.
 // The hours clients can actually book are set in Cal.com under "Availability"; keep both the same.
@@ -332,4 +333,13 @@ export const portfolio: Project[] = [
     desktop: advenzaDesktop,
     mobile: advenzaMobile,
   },
+];
+
+// Client logos for the "Trusted by" strip under the photos on the homepage.
+// Only list real clients (with their OK to show their logo). To add one: put a logo with a
+// transparent background in src/assets/clients/, import it at the top of this file, add it here.
+export type ClientLogo = { name: string; url: string; logo: StaticImageData };
+
+export const clientLogos: ClientLogo[] = [
+  { name: "Advenza Experience", url: "https://www.goadvenza.com/", logo: advenzaLogo },
 ];
