@@ -106,10 +106,10 @@
 .a-intro {
   --x: 50%; --y: 50%; --r: 0px;
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; cursor: pointer;
-  background:
-    radial-gradient(600px 420px at 50% 45%, rgba(106, 63, 242, 0.32), transparent 70%),
-    radial-gradient(900px 600px at 50% 120%, rgba(217, 78, 203, 0.16), transparent 70%),
-    #0a0719;
+  background: /* the same background as the admin panel itself */
+    radial-gradient(1200px 600px at 85% -10%, rgba(106, 63, 242, 0.25), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(217, 78, 203, 0.14), transparent 60%),
+    var(--a-bg, #0c0920);
   -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 1px));
   mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 1px));
   animation: a-intro-failsafe 0s linear 7s forwards; /* never block the panel if scripts fail */
