@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Photos from "@/components/Photos";
+import ClientLogos from "@/components/ClientLogos";
 import Stats from "@/components/Stats";
 import Manifesto from "@/components/Manifesto";
 import Services from "@/components/Services";
@@ -32,6 +33,7 @@ export default function Home() {
       <main>
         <Hero />
         <Photos />
+        <ClientLogos />
         <Stats />
         <Manifesto />
         <Services />
