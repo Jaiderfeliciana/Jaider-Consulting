@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   authors: [{ name: siteName }],
   openGraph: { siteName, locale: "en_US", type: "website" },
   twitter: { card: "summary_large_image" },
+  // Google Search Console: set GOOGLE_SITE_VERIFICATION in Vercel to the code from the "HTML tag" method.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
