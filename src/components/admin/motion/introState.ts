@@ -1,5 +1,4 @@
 // Shared between the opening animation (AdminIntro) and the page entrance (PanelEnter).
-export const INTRO_KEY = "jf-admin-intro-seen";
 export const INTRO_REVEAL_EVENT = "jf-admin-intro-reveal";
 
 type IntroWindow = Window & { __jfAdminIntro?: "running" | "done" };

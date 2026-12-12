@@ -3,13 +3,13 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import Logo from "@/components/Logo";
-import { INTRO_KEY, INTRO_REVEAL_EVENT, setIntro } from "./introState";
+import { INTRO_REVEAL_EVENT, setIntro } from "./introState";
 
-// Runs before the page is shown on a full page load: if the opening was already seen in this browser
-// tab (or the visitor asked for reduced motion), the cover is hidden at once, so it never flashes.
-const earlySkip = `try{if(sessionStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.textContent="#admin-intro{display:none!important}";document.head.appendChild(s);window.__jfAdminIntro="done"}else{window.__jfAdminIntro="running"}}catch(e){}`;
+// Runs before the page is shown on a full page load: if the visitor asked for reduced motion, the
+// cover is hidden at once, so it never flashes.
+const earlySkip = `try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.textContent="#admin-intro{display:none!important}";document.head.appendChild(s);window.__jfAdminIntro="done"}else{window.__jfAdminIntro="running"}}catch(e){}`;
 
-// The admin panel's opening, once per browser tab: a dark screen with the logo and a greeting, the
+// The admin panel's opening, on every login and every refresh: a dark screen with the logo and a greeting, the
 // logo then glides to its place in the sidebar, and the dashboard opens in a circle growing out of it
 // while the cards rise in (PanelEnter). A click skips it.
 export default function AdminIntro({ name }: { name: string }) {
@@ -18,8 +18,6 @@ export default function AdminIntro({ name }: { name: string }) {
   useLayoutEffect(() => {
     const cover = ref.current;
     if (!cover) return;
-    let seen = false;
-    try { seen = !!sessionStorage.getItem(INTRO_KEY); } catch {}
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const finish = () => {
@@ -27,9 +25,8 @@ export default function AdminIntro({ name }: { name: string }) {
       document.documentElement.style.removeProperty("overflow");
       setIntro("done");
       window.dispatchEvent(new Event(INTRO_REVEAL_EVENT));
-      try { sessionStorage.setItem(INTRO_KEY, "1"); } catch {}
     };
-    if (seen || reduced) { finish(); return; }
+    if (reduced) { finish(); return; }
 
     setIntro("running");
     document.documentElement.style.overflow = "hidden";
