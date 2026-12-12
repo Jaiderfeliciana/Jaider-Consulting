@@ -11,6 +11,8 @@ import courseImg from "@/assets/services/course.png";
 import aiBotImg from "@/assets/services/ai-bot.png";
 import advenzaDesktop from "@/assets/portfolio/advenza-desktop.jpg";
 import advenzaMobile from "@/assets/portfolio/advenza-mobile.jpg";
+import jaiderDesktop from "@/assets/portfolio/jaider-desktop.jpg";
+import jaiderMobile from "@/assets/portfolio/jaider-mobile.jpg";
 import advenzaLogo from "@/assets/clients/advenza-logo.png";
 
 // Your working hours. Shown in the Contact section and on the /book planner.
@@ -355,6 +357,23 @@ export const portfolio: Project[] = [
     ],
     desktop: advenzaDesktop,
     mobile: advenzaMobile,
+  },
+  {
+    name: "Jaider Feliciana",
+    url: "https://jaiderfeliciana.com/",
+    label: "jaiderfeliciana.com",
+    category: "Our own website · Aruba",
+    role: "Design, development & business dashboard",
+    description:
+      "The website you're on right now, built from scratch. Behind it runs a private dashboard we use every day to manage clients, bookings, payments and reviews. We can build the same for your business.",
+    features: [
+      "Smooth scroll animations and a 3D globe",
+      "Online booking for consultations",
+      "Client agreements signed online",
+      "Private admin panel: clients, payments, tasks and reviews",
+    ],
+    desktop: jaiderDesktop,
+    mobile: jaiderMobile,
   },
 ];
 
