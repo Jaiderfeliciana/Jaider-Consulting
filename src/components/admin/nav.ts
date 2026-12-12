@@ -15,6 +15,7 @@ export const adminNav = [
       { href: "/admin/bookings", label: "Bookings", icon: "calendar" },
       { href: "/admin/agreements", label: "Contracts", icon: "folder" },
       { href: "/admin/tasks", label: "Tasks", icon: "check" },
+      { href: "/admin/reviews", label: "Reviews", icon: "star" },
     ],
   },
   {

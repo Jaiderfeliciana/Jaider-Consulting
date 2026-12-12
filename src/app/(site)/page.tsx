@@ -8,9 +8,11 @@ import Stats from "@/components/Stats";
 import Manifesto from "@/components/Manifesto";
 import Services from "@/components/Services";
 import Portfolio from "@/components/Portfolio";
+import Testimonials from "@/components/Testimonials";
 import Course from "@/components/Course";
 import Pricing from "@/components/Pricing";
 import Process from "@/components/Process";
+import Faq from "@/components/Faq";
 import CtaBanner from "@/components/CtaBanner";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -38,9 +40,11 @@ export default function Home() {
         <Manifesto />
         <Services />
         <Portfolio />
+        <Testimonials />
         <Course />
         {showPricing && <Pricing />}
         <Process />
+        <Faq />
         <CtaBanner />
         <Contact />
       </main>

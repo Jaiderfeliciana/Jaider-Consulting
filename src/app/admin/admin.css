@@ -524,3 +524,21 @@
 .pending-table .inline-form .a-btn { min-height: 36px; }
 .owed-late { color: var(--a-red); font-weight: 500; }
 .pay-note { margin: 0; font-size: 13px; grid-column: 1 / -1; }
+
+/* reviews */
+.review-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.review-link code { padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.review-list { display: grid; gap: 12px; }
+.review-item { padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--a-line); display: grid; gap: 10px; }
+.review-item.is-pending { border-color: rgba(245, 165, 36, 0.5); }
+.review-item.is-hidden { opacity: 0.6; }
+.review-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.review-stars { color: #f5a524; letter-spacing: 2px; }
+.review-stars span { color: #4a4470; }
+.review-status { padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--a-surface-2); color: var(--a-muted); }
+.review-status.is-pending { background: rgba(245, 165, 36, 0.16); color: #fbbf24; }
+.review-status.is-approved { background: rgba(74, 222, 128, 0.14); color: var(--a-green); }
+.review-body { margin: 0; line-height: 1.55; white-space: pre-line; }
+.review-who { margin: 0; font-size: 13.5px; color: var(--a-muted); }
+.review-who strong { color: var(--a-text); }
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px; }

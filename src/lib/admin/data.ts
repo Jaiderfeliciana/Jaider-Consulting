@@ -214,3 +214,36 @@ export async function underLimit(key: string, max: number) {
 }
 
 export { isDbConfigured };
+
+// ---------- reviews (testimonials) ----------
+// Clients leave a review on /review; it shows on the homepage only after it is approved in the admin.
+
+export type Review = {
+  id: string;
+  name: string;
+  business: string;
+  role: string; // e.g. "Owner"
+  rating: number; // 1–5
+  text: string;
+  status: "pending" | "approved" | "hidden";
+  createdAt: string;
+};
+
+const REVIEWS = "jf:reviews";
+
+export async function getReviews() {
+  return (await readHash<Review>(REVIEWS)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getReview(id: string) {
+  const raw = (await command("HGET", REVIEWS, id)) as string | null;
+  return raw ? (JSON.parse(raw) as Review) : null;
+}
+
+export async function saveReview(review: Review) {
+  await command("HSET", REVIEWS, review.id, JSON.stringify(review));
+}
+
+export async function deleteReview(id: string) {
+  await command("HDEL", REVIEWS, id);
+}

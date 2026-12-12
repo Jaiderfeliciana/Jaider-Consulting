@@ -3,7 +3,7 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { SESSION_COOKIE, SESSION_DAYS, createSessionValue } from "@/lib/admin/session";
 import { adminConfig, type ClientStatus } from "@/lib/admin/config";
@@ -246,4 +246,25 @@ export async function bookingSlots(slug: string, day: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { slots: [], error: "Pick a date." };
   if (!slug) return { slots: [], error: "This session type isn't linked to Cal.com, so enter a time yourself." };
   return cal.freeSlots(slug, day);
+}
+
+// ---------- reviews ----------
+
+export async function setReviewStatus(form: FormData) {
+  await requireAdmin();
+  const review = await data.getReview(text(form, "id", 64));
+  const status = text(form, "status", 10);
+  if (!review || !["pending", "approved", "hidden"].includes(status)) return;
+  await data.saveReview({ ...review, status: status as data.Review["status"] });
+  revalidateTag("reviews", "max");
+  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+}
+
+export async function removeReview(form: FormData) {
+  await requireAdmin();
+  await data.deleteReview(text(form, "id", 64));
+  revalidateTag("reviews", "max");
+  revalidatePath("/");
+  revalidatePath("/admin", "layout");
 }

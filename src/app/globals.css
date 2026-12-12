@@ -495,6 +495,31 @@ section[id] { scroll-margin-top: 76px; }
 .sign-submit { min-height: 56px; font-size: 17px; border: 0; cursor: pointer; }
 .sign-submit:disabled { opacity: 0.6; cursor: wait; }
 .sign-note { font-size: 13px; color: var(--muted) !important; }
+/* review page (/review) */
+.review-wrap { max-width: 760px; display: grid; gap: 18px; }
+.review-wrap .h2 { margin: 0; }
+.review-lede { margin: 0 0 8px; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.stars { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; }
+.stars legend { margin-bottom: 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sign-form .stars label { display: block; cursor: pointer; font-size: 34px; line-height: 1; letter-spacing: 0; color: #d6d1ea; transition: color 0.15s ease, transform 0.15s ease; }
+.sign-form .stars label.on { color: #f5a524; }
+.sign-form .stars label:hover { transform: scale(1.1); }
+.sign-form .stars input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; }
+.sign-form .stars label:focus-within { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+.sign-form textarea { min-height: 140px; padding: 12px 14px; background: var(--bg); border: 1px solid rgba(26, 20, 60, 0.18); border-radius: 10px; color: var(--ink); font-family: var(--font-body); font-size: 16px; letter-spacing: 0; text-transform: none; line-height: 1.5; resize: vertical; }
+.sign-form textarea:focus { outline: none; border-color: var(--violet-2); }
+.review-done { justify-items: start; }
+
+/* homepage testimonials */
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(12px, 1.6vw, 18px); }
+.quote { margin: 0; display: flex; flex-direction: column; gap: 16px; padding: clamp(22px, 2.6vw, 30px); border-radius: 18px; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 18px 50px rgba(26, 20, 60, 0.06); }
+.quote-stars { margin: 0; color: #f5a524; font-size: 18px; letter-spacing: 2px; }
+.quote-stars span { color: #d6d1ea; }
+.quote blockquote { margin: 0; flex: 1 1 auto; font-family: var(--font-display); font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; letter-spacing: -0.01em; color: var(--ink); }
+.quote figcaption { display: flex; align-items: center; gap: 12px; }
+.quote figcaption strong { display: block; font-weight: 600; }
+.quote figcaption span span { display: block; font-size: 14px; color: var(--muted); }
+.quote-avatar { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--gradient, linear-gradient(135deg, #6a3ff2, #d94ecb)); color: #fff; font-family: var(--font-display); font-weight: 600; font-size: 14px; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 .sig { display: grid; gap: 6px; }
@@ -584,6 +609,8 @@ section[id] { scroll-margin-top: 76px; }
 .svc-price-note { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--muted); }
 .svc-price-note a { color: var(--violet); white-space: nowrap; }
 
+.faq-more { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+.faq-more a { color: var(--violet-text); text-decoration: underline; text-underline-offset: 3px; }
 .svc-faq-wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 64px); }
 .svc-faq details { border-bottom: 1px solid var(--line-2); }
 .svc-faq details:first-child { border-top: 1px solid var(--line-2); }

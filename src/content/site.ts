@@ -366,3 +366,16 @@ export type ClientLogo = { name: string; url: string; logo: StaticImageData };
 export const clientLogos: ClientLogo[] = [
   { name: "Advenza Experience", url: "https://www.goadvenza.com/", logo: advenzaLogo },
 ];
+
+// Frequently asked questions on the homepage (also given to Google as FAQ data).
+export const faqs: { q: string; a: string }[] = [
+  { q: "How much does a website cost?", a: "A website on its own starts at $1,500 for up to 5 pages. The Basic package ($1,695) includes a 1-page website plus a simple logo, your Google Business Profile and a consultation. After a free consultation you get a written quote with a fixed price." },
+  { q: "Why is a package cheaper than buying services one by one?", a: "In a package I set up your website, logo and Google in one go, and you stay on a monthly plan. Under each package you can see exactly what the same items would cost separately." },
+  { q: "How does payment work?", a: "A 50% deposit before the work starts, and the rest before launch. Monthly plans start after launch and are paid in advance. All prices are in US dollars, excl. BBO." },
+  { q: "Is there a contract for the monthly plans?", a: "Monthly plans run month to month: you can cancel any time with 30 days' notice." },
+  { q: "How long does a website take?", a: "It depends on the size of the site and how quickly your texts and photos are ready. You get a timeline in your quote before we start." },
+  { q: "Can I make changes to the design?", a: "Yes. You see the design before launch and two rounds of changes are included." },
+  { q: "Will I own my website and logo?", a: "Yes. After full payment you receive the agreed rights to the final work. Third-party software, fonts and licensed images stay under their own licenses." },
+  { q: "Can you guarantee more customers or a top spot on Google?", a: "No one can honestly guarantee that. I build your site the way Google likes (fast, mobile-friendly, clear titles), set up your Google Business Profile, and show you every month what's working." },
+  { q: "How do we get started?", a: "Book a free 30-minute consultation by video call, WhatsApp or in person. We talk about what your business needs, and you get a written quote afterwards." },
+];
