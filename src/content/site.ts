@@ -119,6 +119,7 @@ export const services: Service[] = [
     topic: "Website design",
     description: "Fast, mobile-first websites with a WhatsApp button and a contact form that lands straight in your inbox.",
     price: "From $1,500",
+    priceNote: "up to 5 pages",
     image: webImg,
     imageAlt: "Website design mockup on laptop and phone",
   },
@@ -197,11 +198,21 @@ export type Package = {
   monthlyIncludes: string[];
   // One-time setup items (paid with the setup price). `null` = not included.
   setup: [label: string, value: string | null][];
+  // "Compare with buying separately": the same items at their standalone prices (from the services
+  // above), in US dollars. Items without a standalone price are left out, so the real separate
+  // price is at least this. The savings shown on the card are worked out from these numbers.
+  separately: { setup: [label: string, price: number][]; monthly: [label: string, price: number][] };
   popular?: boolean;
 };
 
 // Shown under the packages. Matches section 2 of the client service agreement.
 export const monthlyTerms = "Monthly plans start after launch, are paid in advance and run month to month: cancel any time with 30 days' notice.";
+
+// Shown above the packages: why a package can cost less than a website on its own.
+export const packagesExplainer = {
+  title: "Why is a package cheaper than a website on its own?",
+  text: "A website on its own starts at $1,500 for up to 5 pages. The Basic package has a 1-page website, and in every package I set up your website, logo and Google in one go while you stay on a monthly plan. That's why a package costs less than the same services bought one by one.",
+};
 
 export const packages: Package[] = [
   {
@@ -226,6 +237,10 @@ export const packages: Package[] = [
       ["Meta & Google Ads setup", null],
       ["Online course", null],
     ],
+    separately: {
+      setup: [["Website design (on its own, from)", 1500], ["Simple logo (branding, from)", 650], ["1-on-1 consultation", 100]],
+      monthly: [["Website care", 79]],
+    },
   },
   {
     tier: "Standard",
@@ -250,6 +265,10 @@ export const packages: Package[] = [
       ["Online course", "1 seat"],
       ["1-on-1 consultation", "Kickoff session"],
     ],
+    separately: {
+      setup: [["Website design (from)", 1500], ["Logo + brand guide (from)", 650], ["Local SEO setup", 395], ["Online course, 1 seat", 215], ["Kickoff consultation", 100]],
+      monthly: [["Website care", 79], ["Social media marketing", 550], ["1-on-1 consultation", 100]],
+    },
   },
   {
     tier: "Pro",
@@ -275,6 +294,10 @@ export const packages: Package[] = [
       ["Online course", "2 seats"],
       ["1-on-1 consultation", "Kickoff session"],
     ],
+    separately: {
+      setup: [["Website design (from)", 1500], ["Full branding (from)", 650], ["Full local SEO setup", 395], ["Online course, 2 seats", 430], ["Kickoff consultation", 100]],
+      monthly: [["Website care", 79], ["Social media marketing", 550], ["Meta & Google Ads management", 350], ["Ongoing SEO", 150], ["1-on-1 consultations", 100]],
+    },
   },
 ];
 
