@@ -6,6 +6,15 @@
 const providersByVersion: Record<string, string[]> = {
   "2026-11": ["Jaider Feliciana"],
   "2026-12": ["Jaider Feliciana", "Shekainah Creighton"],
+  "2026-12-17": ["Jaider Feliciana", "Shekainah Creighton"],
+};
+
+// Section texts that changed between versions, so an agreement signed earlier is always shown with
+// the exact wording the client signed. Keyed by section title, then by the versions using that text.
+const OLD_REFUNDS =
+  "Cancellations must be submitted in writing. Charges for completed work and approved expenses may apply. Eligible refunds will be handled according to applicable law and the agreed service terms.";
+const earlierTexts: Record<string, Record<string, string>> = {
+  "Cancellations & Refunds": { "2026-11": OLD_REFUNDS, "2026-12": OLD_REFUNDS },
 };
 
 export const providersFor = (version: string) => providersByVersion[version] ?? providersByVersion[agreement.version];
@@ -18,7 +27,7 @@ export function introFor(version: string) {
 }
 
 export const agreement = {
-  version: "2026-12",
+  version: "2026-12-17",
   title: "Client Service Agreement",
   sections: [
     {
@@ -40,7 +49,7 @@ export const agreement = {
     },
     {
       title: "Cancellations & Refunds",
-      text: "Cancellations must be submitted in writing. Charges for completed work and approved expenses may apply. Eligible refunds will be handled according to applicable law and the agreed service terms.",
+      text: "Cancellations must be submitted in writing. If a project is cancelled before it is completed, charges for the work already done and approved expenses apply. Once a project has been completed and delivered to the Client, no refunds will be given under any circumstances.",
     },
     {
       title: "Ownership",
@@ -66,3 +75,11 @@ export const agreement = {
   law: "This agreement is subject to applicable laws of Aruba and any mandatory legal protections.",
   tagline: "Your Success Is Online.",
 };
+
+// The terms exactly as they read in a given version.
+export function sectionsFor(version: string) {
+  return agreement.sections.map((s) => {
+    const earlier = earlierTexts[s.title]?.[version];
+    return earlier ? { ...s, text: earlier } : s;
+  });
+}
