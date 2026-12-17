@@ -1,4 +1,4 @@
-import { agreement, introFor, providersFor } from "@/content/agreement";
+import { agreement, introFor, providersFor, sectionsFor } from "@/content/agreement";
 import type { Agreement } from "@/lib/admin/data";
 
 const when = (iso: string) =>
@@ -18,7 +18,7 @@ export default function AgreementDocument({ signed, signatures }: {
       </header>
       <p>{introFor(signed?.version ?? agreement.version)}</p>
       <ol className="doc-terms">
-        {agreement.sections.map((s) => (
+        {sectionsFor(signed?.version ?? agreement.version).map((s) => (
           <li key={s.title}>
             <h2>{s.title}</h2>
             {s.text && <p>{s.text}</p>}
