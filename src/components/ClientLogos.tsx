@@ -11,7 +11,7 @@ export default function ClientLogos() {
         {clientLogos.map((c) => (
           <li key={c.url}>
             <a href={c.url} target="_blank" rel="noopener" aria-label={`${c.name} (opens their website)`}>
-              <Image src={c.logo} alt={`${c.name} logo`} sizes="120px" />
+              <Image src={c.logo} alt={`${c.name} logo`} sizes="200px" />
             </a>
           </li>
         ))}

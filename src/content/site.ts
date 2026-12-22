@@ -14,6 +14,9 @@ import advenzaMobile from "@/assets/portfolio/advenza-mobile.jpg";
 import jaiderDesktop from "@/assets/portfolio/jaider-desktop.jpg";
 import jaiderMobile from "@/assets/portfolio/jaider-mobile.jpg";
 import advenzaLogo from "@/assets/clients/advenza-logo.png";
+import jeepDesktop from "@/assets/portfolio/jeep-desktop.jpg";
+import jeepMobile from "@/assets/portfolio/jeep-mobile.jpg";
+import jeepLogo from "@/assets/clients/jeep-by-chance-logo.png";
 
 // Your working hours. Shown in the Contact section and on the /book planner.
 // The hours clients can actually book are set in Cal.com under "Availability"; keep both the same.
@@ -359,6 +362,23 @@ export const portfolio: Project[] = [
     mobile: advenzaMobile,
   },
   {
+    name: "Jeep Aruba by Chance",
+    url: "https://www.jeeparubabychance.com/",
+    label: "jeeparubabychance.com",
+    category: "Jeep & car rental · Aruba",
+    role: "Website design & development",
+    description:
+      "A bright, sunny website for a Jeep and car rental company in Aruba, with free delivery to hotels, the airport and the cruise port, and a booking form that takes about two minutes.",
+    features: [
+      "Book a Jeep online in about 2 minutes",
+      "Fleet of Jeeps and cars, with insurance options",
+      "In 4 languages: English, Spanish, Dutch and Papiamento",
+      "WhatsApp button for quick questions",
+    ],
+    desktop: jeepDesktop,
+    mobile: jeepMobile,
+  },
+  {
     name: "Jaider Feliciana",
     url: "https://jaiderfeliciana.com/",
     label: "jaiderfeliciana.com",
@@ -384,6 +404,7 @@ export type ClientLogo = { name: string; url: string; logo: StaticImageData };
 
 export const clientLogos: ClientLogo[] = [
   { name: "Advenza Experience", url: "https://www.goadvenza.com/", logo: advenzaLogo },
+  { name: "Jeep Aruba by Chance", url: "https://www.jeeparubabychance.com/", logo: jeepLogo },
 ];
 
 // Frequently asked questions on the homepage (also given to Google as FAQ data).
