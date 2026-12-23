@@ -82,7 +82,7 @@ export default function Pricing() {
         </div>
         <p className="pricing-note">
           {monthlyTerms} Need just one thing? See individual prices under <a href="#services">services</a>. 1-on-1
-          consultation: <span>$100 per hour</span>, free if you book a package afterwards. Every quote includes a fixed
+          consultation: <span>$125 per hour</span>, free if you book a package afterwards. Every quote includes a fixed
           price and timeline. All prices in US dollars (USD), excl. BBO.
         </p>
       </div>

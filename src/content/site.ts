@@ -81,7 +81,7 @@ export const booking = {
       slug: "15min",
       title: "1-on-1 consultation",
       duration: "1 hour",
-      price: "$100",
+      price: "$125",
       description: "A deep dive into your business. You get a written, step-by-step plan afterwards.",
     },
   ],
@@ -121,7 +121,7 @@ export const services: Service[] = [
     title: "Website design",
     topic: "Website design",
     description: "Fast, mobile-first websites with a WhatsApp button and a contact form that lands straight in your inbox.",
-    price: "From $1,500",
+    price: "From $2,500",
     priceNote: "up to 5 pages",
     image: webImg,
     imageAlt: "Website design mockup on laptop and phone",
@@ -130,7 +130,7 @@ export const services: Service[] = [
     title: "Social media marketing",
     topic: "Social media marketing",
     description: "Content for Instagram, Facebook and TikTok with a monthly plan — no more random posting.",
-    price: "$550",
+    price: "$650",
     priceNote: "per month",
     image: socialImg,
     imageAlt: "Social media post on a phone with app icons",
@@ -148,7 +148,7 @@ export const services: Service[] = [
     title: "Branding & logo",
     topic: "Branding or logo",
     description: "Logo, colours, typography and a short brand guide so everything looks like one brand.",
-    price: "From $650",
+    price: "From $850",
     image: brandImg,
     imageAlt: "Black and gold brand stationery",
   },
@@ -165,7 +165,7 @@ export const services: Service[] = [
     title: "1-on-1 consultation",
     topic: "1-on-1 consultation",
     description: "One hour with me: we look at your business and you leave with a written, step-by-step plan.",
-    price: "$100",
+    price: "$125",
     priceNote: "per hour",
     image: consultImg,
     imageAlt: "Video consultation on a laptop",
@@ -214,7 +214,7 @@ export const monthlyTerms = "Monthly plans start after launch, are paid in advan
 // Shown above the packages: why a package can cost less than a website on its own.
 export const packagesExplainer = {
   title: "Why is a package cheaper than a website on its own?",
-  text: "A website on its own starts at $1,500 for up to 5 pages. The Basic package has a 1-page website, and in every package I set up your website, logo and Google in one go while you stay on a monthly plan. That's why a package costs less than the same services bought one by one.",
+  text: "A website on its own starts at $2,500 for up to 5 pages. The Basic package has a 1-page website, and in every package I set up your website, logo and Google in one go while you stay on a monthly plan. That's why a package costs less than the same services bought one by one.",
 };
 
 export const packages: Package[] = [
@@ -241,7 +241,7 @@ export const packages: Package[] = [
       ["Online course", null],
     ],
     separately: {
-      setup: [["Website design (on its own, from)", 1500], ["Simple logo (branding, from)", 650], ["1-on-1 consultation", 100]],
+      setup: [["Website design (on its own, from)", 2500], ["Simple logo (branding, from)", 850], ["1-on-1 consultation", 125]],
       monthly: [["Website care", 79]],
     },
   },
@@ -269,8 +269,8 @@ export const packages: Package[] = [
       ["1-on-1 consultation", "Kickoff session"],
     ],
     separately: {
-      setup: [["Website design (from)", 1500], ["Logo + brand guide (from)", 650], ["Local SEO setup", 395], ["Online course, 1 seat", 215], ["Kickoff consultation", 100]],
-      monthly: [["Website care", 79], ["Social media marketing", 550], ["1-on-1 consultation", 100]],
+      setup: [["Website design (from)", 2500], ["Logo + brand guide (from)", 850], ["Local SEO setup", 395], ["Online course, 1 seat", 215], ["Kickoff consultation", 125]],
+      monthly: [["Website care", 79], ["Social media marketing", 650], ["1-on-1 consultation", 125]],
     },
   },
   {
@@ -298,8 +298,8 @@ export const packages: Package[] = [
       ["1-on-1 consultation", "Kickoff session"],
     ],
     separately: {
-      setup: [["Website design (from)", 1500], ["Full branding (from)", 650], ["Full local SEO setup", 395], ["Online course, 2 seats", 430], ["Kickoff consultation", 100]],
-      monthly: [["Website care", 79], ["Social media marketing", 550], ["Meta & Google Ads management", 350], ["Ongoing SEO", 150], ["1-on-1 consultations", 100]],
+      setup: [["Website design (from)", 2500], ["Full branding (from)", 850], ["Full local SEO setup", 395], ["Online course, 2 seats", 430], ["Kickoff consultation", 125]],
+      monthly: [["Website care", 79], ["Social media marketing", 650], ["Meta & Google Ads management", 350], ["Ongoing SEO", 150], ["1-on-1 consultations", 125]],
     },
   },
 ];
@@ -390,7 +390,7 @@ export const clientLogos: ClientLogo[] = [
 
 // Frequently asked questions on the homepage (also given to Google as FAQ data).
 export const faqs: { q: string; a: string }[] = [
-  { q: "How much does a website cost?", a: "A website on its own starts at $1,500 for up to 5 pages. The Basic package ($1,695) includes a 1-page website plus a simple logo, your Google Business Profile and a consultation. After a free consultation you get a written quote with a fixed price." },
+  { q: "How much does a website cost?", a: "A website on its own starts at $2,500 for up to 5 pages. The Basic package ($1,695) includes a 1-page website plus a simple logo, your Google Business Profile and a consultation. After a free consultation you get a written quote with a fixed price." },
   { q: "Why is a package cheaper than buying services one by one?", a: "In a package I set up your website, logo and Google in one go, and you stay on a monthly plan. Under each package you can see exactly what the same items would cost separately." },
   { q: "How does payment work?", a: "A 50% deposit before the work starts, and the rest before launch. Monthly plans start after launch and are paid in advance. All prices are in US dollars, excl. BBO." },
   { q: "Is there a contract for the monthly plans?", a: "Monthly plans run month to month: you can cancel any time with 30 days' notice." },
