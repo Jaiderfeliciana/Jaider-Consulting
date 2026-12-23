@@ -35,6 +35,7 @@ export const servicePages: ServicePage[] = [
       "Most of your customers find you on their phone. I design and build fast, mobile-first websites for Aruba businesses, with a WhatsApp button and a contact form that lands straight in your inbox, so visitors turn into messages.",
     priceIntro: "A fixed price in a written quote, agreed before any work starts. No surprises afterwards.",
     included: [
+      { title: "Up to 5 pages", text: "For example Home, About, Services, Gallery and Contact. Need more pages, a blog or a webshop? That's in your quote." },
       { title: "Mobile-first design", text: "Designed for phones first, then tablet and desktop. Every page is checked on real screen sizes." },
       { title: "WhatsApp button", text: "One tap from any page opens a WhatsApp chat with you, the way most people in Aruba prefer to reach a business." },
       { title: "Contact form", text: "Inquiries land straight in your inbox, with the details you need to reply." },
@@ -54,9 +55,9 @@ export const servicePages: ServicePage[] = [
       { title: "Design & build", text: "I design the site, you review it, and we make two rounds of changes." },
       { title: "Launch", text: "Your site goes live on your domain, connected to WhatsApp, your email and Google." },
     ],
-    packageNote: "Want a logo, Google setup and a consultation too? The Basic, Standard and Pro packages include a website plus more.",
+    packageNote: "Only need a 1-page website? The Basic package has a 1-page website plus a simple logo, your Google Business Profile and a consultation, for a lower total than buying them separately.",
     faqs: [
-      { q: "How much does a website cost in Aruba?", a: "My websites start at {price}. The final price depends on the number of pages and features (for example a blog or a webshop). You get a fixed price in a written quote after a free consultation." },
+      { q: "How much does a website cost in Aruba?", a: "A website on its own starts at {price} for up to 5 pages. A 1-page website is part of the Basic package. The final price depends on the number of pages and features (for example a blog or a webshop). You get a fixed price in a written quote after a free consultation." },
       { q: "How long does it take?", a: "It depends on the size of the site and how quickly the content (texts, photos) is ready. You get a timeline in your quote before we start." },
       { q: "How does payment work?", a: "A 50% deposit before the work starts, and the rest before launch." },
       { q: "Is there a monthly cost?", a: "A website needs hosting. I can take care of hosting, backups, security updates and small changes with the Website care plan; see the Basic package for what it includes. Monthly plans run month to month and can be cancelled with 30 days' notice." },
