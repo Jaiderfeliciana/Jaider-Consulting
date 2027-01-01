@@ -18,7 +18,6 @@ export default function Portfolio() {
                 <div className="browser">
                   <div className="browser-bar" aria-hidden="true">
                     <span /><span /><span />
-                    <span className="browser-url">{p.label}</span>
                   </div>
                   <Image src={p.desktop} alt={`${p.name} website on a computer`} sizes="(max-width: 900px) 100vw, 720px" />
                 </div>
