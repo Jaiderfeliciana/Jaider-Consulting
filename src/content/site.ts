@@ -343,7 +343,7 @@ export type Project = {
 
 export const portfolio: Project[] = [
   {
-    name: "Advenza Experience",
+    name: "Private transport company",
     url: "https://www.goadvenza.com/",
     label: "goadvenza.com",
     category: "Private transport · Aruba",
