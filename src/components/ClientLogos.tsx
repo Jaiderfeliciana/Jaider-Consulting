@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { clientLogos } from "@/content/site";
 
-// "Trusted by" strip: grey logos of real clients, each linking to their website.
+// "Trusted by" strip: grey logos of real clients (no links to their websites).
 export default function ClientLogos() {
   if (!clientLogos.length) return null;
   return (
@@ -10,9 +10,9 @@ export default function ClientLogos() {
       <ul className="clients-list">
         {clientLogos.map((c) => (
           <li key={c.url}>
-            <a href={c.url} target="_blank" rel="noopener" aria-label={`${c.name} (opens their website)`}>
+            <span className="client-logo">
               <Image src={c.logo} alt={`${c.name} logo`} sizes="200px" />
-            </a>
+            </span>
           </li>
         ))}
       </ul>
