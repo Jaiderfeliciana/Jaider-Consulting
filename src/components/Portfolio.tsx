@@ -35,7 +35,6 @@ export default function Portfolio() {
                   {p.features.map((f) => <li key={f}><span className="chip-check" aria-hidden="true">✓</span>{f}</li>)}
                 </ul>
                 <div className="project-actions">
-                  <a href={p.url} target="_blank" rel="noopener" className="btn btn-primary">Visit {p.label} ↗</a>
                   <a href="#contact" data-inquiry="Website design" className="service-quote">Want a website like this? →</a>
                 </div>
               </div>
